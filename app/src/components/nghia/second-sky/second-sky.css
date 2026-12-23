@@ -1,0 +1,17 @@
+/* the closing film (second-sky.tsx): one screen that stays put, plus a stretch that leads back to the lake */
+.ng-film { position: relative; height: 190vh; height: calc(100dvh + 90vh); background: var(--ng-space); }
+.ng-film[hidden] { display: none; }
+.ng-film-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.ng-film-host { position: absolute; inset: 0; }
+html[data-motion="reduce"] .ng-film { height: 100vh; height: 100dvh; }
+
+.ng-film-line { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(244, 239, 230, 0.12); opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.ng-film-line[data-on] { opacity: 1; }
+.ng-film-line span { display: block; height: 100%; background: var(--ng-rose); transform: scaleX(0); transform-origin: 0 50%; }
+.ng-film-hint { position: absolute; z-index: 2; left: 50%; bottom: 20px; margin: 0; padding: 9px 18px; border-radius: 999px; background: rgba(7, 6, 12, 0.82); color: var(--ng-star); font-size: 0.95rem; white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.25s ease, transform 0.35s var(--ng-ease); pointer-events: none; }
+.ng-film-hint[data-on] { opacity: 1; transform: translate(-50%, 0); }
+
+/* house lights down: the film has its own Nova and its own sound button */
+.ng-nav, .ng-player-dock { transition: opacity 0.5s ease; }
+html[data-film="play"] .ng-nav:not(:focus-within), html[data-film] .ng-player-dock:not(:focus-within) { opacity: 0; pointer-events: none; }
+html[data-film] :is(.ng-cmp, .ng-meteor-lane) { opacity: 0 !important; pointer-events: none !important; }
