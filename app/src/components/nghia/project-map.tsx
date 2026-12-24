@@ -35,28 +35,28 @@ export type Study = {
 };
 
 type Feature = "rings" | "moon" | "satellites";
-/** A rendered planet image: where its disc sits inside the square frame (fractions of the side). */
-type Photo = { src: string; cx: number; cy: number; r: number };
+/** A rendered planet image, centred in a square frame; r is the disc radius as a fraction of the side. */
+type Photo = { src: string; r: number };
 type Body = { x: number; y: number; r: number; rgb: string; feature?: Feature; photo?: Photo };
 
-const photo = (name: string, cx: number, cy: number, r: number): Photo => ({ src: `/assets/planets/${name}.webp`, cx, cy, r });
+const photo = (name: string, r = 0.4): Photo => ({ src: `/assets/planets/${name}.webp`, r });
 
 // World layout (arbitrary units), in project order: the flagship five zigzag left to right,
-// the supporting seven cluster beyond them. Photo discs were measured per render;
-// Dishcover's rings are part of its render, so it needs no procedural ring.
+// the supporting seven cluster beyond them. Dishcover's rings are part of its render,
+// so its disc is smaller in the frame and it needs no procedural ring.
 const BODIES: Body[] = [
-  { x: 0, y: 0, r: 1, rgb: "255,122,147", photo: photo("dishcover", 0.495, 0.445, 0.2) },
-  { x: 3.1, y: -1.8, r: 0.8, rgb: "96,178,255", photo: photo("atlas", 0.5, 0.5, 0.4) },
-  { x: 4.8, y: 1.1, r: 0.74, rgb: "110,220,165", photo: photo("signbridge", 0.5, 0.5, 0.4) },
-  { x: 6.5, y: -1.5, r: 0.74, rgb: "120,160,240", feature: "moon", photo: photo("medbook", 0.497, 0.497, 0.404) },
-  { x: 8.0, y: 1.1, r: 0.66, rgb: "240,205,150", feature: "satellites", photo: photo("optilink", 0.508, 0.494, 0.439) },
-  { x: 9.3, y: -1.7, r: 0.52, rgb: "255,104,92", photo: photo("typetrace", 0.5, 0.5, 0.4) },
-  { x: 10.5, y: -0.2, r: 0.38, rgb: "200,162,176" },
-  { x: 10.3, y: 1.7, r: 0.36, rgb: "150,205,200", photo: photo("codegym", 0.482, 0.495, 0.43) },
-  { x: 11.8, y: 0.9, r: 0.34, rgb: "225,170,110", photo: photo("vsl", 0.504, 0.493, 0.431) },
-  { x: 11.6, y: -1.8, r: 0.4, rgb: "220,215,210", photo: photo("deepchess", 0.497, 0.497, 0.391) },
-  { x: 13.3, y: 1.5, r: 0.38, rgb: "255,130,70", photo: photo("restaurant", 0.493, 0.491, 0.425) },
-  { x: 13.0, y: -0.5, r: 0.32, rgb: "170,195,225", photo: photo("puzzle", 0.498, 0.499, 0.402) },
+  { x: 0, y: 0, r: 1, rgb: "255,122,147", photo: photo("dishcover", 0.2) },
+  { x: 3.1, y: -1.8, r: 0.8, rgb: "96,178,255", photo: photo("atlas") },
+  { x: 4.8, y: 1.1, r: 0.74, rgb: "110,220,165", photo: photo("signbridge") },
+  { x: 6.5, y: -1.5, r: 0.74, rgb: "120,160,240", feature: "moon", photo: photo("medbook") },
+  { x: 8.0, y: 1.1, r: 0.66, rgb: "240,205,150", feature: "satellites", photo: photo("optilink") },
+  { x: 9.3, y: -1.7, r: 0.52, rgb: "255,104,92", photo: photo("typetrace") },
+  { x: 10.5, y: -0.2, r: 0.38, rgb: "200,162,176", photo: photo("music") },
+  { x: 10.3, y: 1.7, r: 0.36, rgb: "150,205,200", photo: photo("codegym") },
+  { x: 11.8, y: 0.9, r: 0.34, rgb: "225,170,110", photo: photo("vsl") },
+  { x: 11.6, y: -1.8, r: 0.4, rgb: "220,215,210", photo: photo("deepchess") },
+  { x: 13.3, y: 1.5, r: 0.38, rgb: "255,130,70", photo: photo("restaurant") },
+  { x: 13.0, y: -0.5, r: 0.32, rgb: "170,195,225", photo: photo("puzzle") },
 ];
 const TAU = Math.PI * 2;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -207,7 +207,7 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
         ctx.fillStyle = "#06050d";
         ctx.beginPath(); ctx.arc(sx, sy, R * 0.985, 0, TAU); ctx.fill();
         const S = R / b.photo.r;
-        ctx.drawImage(pic, sx - b.photo.cx * S, sy - b.photo.cy * S, S, S);
+        ctx.drawImage(pic, sx - S / 2, sy - S / 2, S, S);
         if (hot) {
           ctx.strokeStyle = `rgba(${b.rgb},0.7)`;
           ctx.lineWidth = 1.5;
