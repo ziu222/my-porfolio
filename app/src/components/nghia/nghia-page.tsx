@@ -82,6 +82,88 @@ const projects: Project[] = [
     },
   },
   {
+    id: "atlas",
+    title: "Atlas",
+    short: "Atlas",
+    category: "AI support platform",
+    summary:
+      "A customer support platform where the AI agent earns its autonomy. It drafts in the background, then suggests replies to staff, and only answers customers alone on topics where it has proven reliable.",
+    meta: [
+      { label: "Role", value: "Sole developer" },
+      { label: "Type", value: "Personal project" },
+      { label: "Version", value: "1.5.0" },
+    ],
+    stack: ["Python", "FastAPI", "PostgreSQL", "Redis", "React", "TypeScript", "Tailwind CSS", "Vite", "Docker", "Terraform", "Claude and OpenAI"],
+    img: "/assets/img/shot-atlas.webp",
+    alt: "Atlas banner: a titan holding up a glass globe with a chat typing indicator",
+    links: [{ label: "Source code", href: "https://github.com/ziu222/assistance-chatbot" }],
+    study: {
+      role: "Sole developer: product, backend, frontend, evaluation and infrastructure.",
+      problem:
+        "Shops want AI to answer customers, but one wrong price or invented policy costs them trust. Atlas makes the bot prove itself on each topic before it may speak, and takes that permission back when it slips.",
+      built: [
+        "A trust ladder of four modes: Manual, Shadow, Learning and Autopilot. In Shadow the agent drafts blind and a judge compares each draft with the staff reply; a topic needs at least 30 such pairs before it can move up.",
+        "A send gate that fails closed: every automatic reply has to pass an ordered list of fixed rules, and a blocked draft goes to staff instead of the customer.",
+        "One inbox for the website widget, Facebook Messenger and Zalo, with live updates, each shop's data kept apart, and order collection inside the chat.",
+        "Failover between Claude and OpenAI models. A draft from the backup model is never sent without a person.",
+      ],
+      result: [
+        "Topics that start failing after launch drop back to Learning on their own.",
+        "Architecture rules are enforced by tests: the agent code cannot send messages, only write drafts.",
+        "Runs with Docker Compose, with Terraform for AWS and CI, CodeQL and security scans on GitHub.",
+      ],
+      arch: [
+        { title: "Channels", parts: ["Website widget", "Messenger", "Zalo"] },
+        { title: "API", parts: ["FastAPI", "Live updates (SSE)", "Admin inbox in React"] },
+        { title: "Workers", parts: ["Agent", "Shadow and Learning", "Outbox relay"] },
+        { title: "Data", parts: ["PostgreSQL", "Redis pub/sub"] },
+        { title: "Models", parts: ["Claude", "OpenAI"] },
+      ],
+    },
+  },
+  {
+    id: "signbridge",
+    title: "SignBridge",
+    short: "SignBridge",
+    category: "Team product",
+    summary:
+      "An app for practising Vietnamese Sign Language in front of the phone camera. I built the recognition, from signing data to a model that runs on the device. SVOU Startup 2026 semifinalist.",
+    meta: [
+      { label: "Role", value: "Sign recognition" },
+      { label: "Team", value: "4 people" },
+      { label: "Status", value: "Live demo" },
+    ],
+    stack: ["Python", "MediaPipe", "React", "TypeScript", "Vite", "FastAPI", "PostgreSQL", "Capacitor"],
+    img: "/assets/img/shot-signbridge.webp",
+    alt: "SignBridge website with the app's home screen on a phone",
+    links: [
+      { label: "Live demo", href: "https://app.signbridge.id.vn/home" },
+      { label: "Source code", href: "https://github.com/thuttat/signbridge" },
+    ],
+    study: {
+      role: "Recognition in a team of four: signing data, landmark processing, model evaluation and sign-to-text integration. Teammates built the learner app, the backend and the signing avatar.",
+      problem:
+        "Most people have nobody to practise Vietnamese Sign Language with. SignBridge gives feedback from a phone camera, and its signing data comes from CLB Khiếm thính SOL, a Deaf community club.",
+      built: [
+        "The data pipeline: a sign registry with stable IDs, landmark extraction with MediaPipe, and a quality gate that filters unusable clips.",
+        "Baseline training and evaluation, with every model version pinned by checksum so the app refuses a mismatched file.",
+        "The recognition engine in the app: the Python pipeline ported to TypeScript, with an explicit unknown state when it is not sure.",
+        "A fix for hands that drop out of tracking: filling the gaps raised an experimental model from 16.8% to 42.0% top-1 on 297 signs from a research dataset.",
+      ],
+      result: [
+        "Recognition runs fully on the device, so practice video is not uploaded.",
+        "Still a prototype: 131 signs with one to three clips each, and not yet proven on independent signers.",
+        "The team reached the SVOU Startup 2026 semifinal.",
+      ],
+      arch: [
+        { title: "Camera", parts: ["Phone browser", "Android app"] },
+        { title: "On the device", parts: ["MediaPipe landmarks", "Feature window", "Sign classifier"] },
+        { title: "App", parts: ["React + TypeScript", "Dictionary and flashcards"] },
+        { title: "Backend", parts: ["FastAPI", "PostgreSQL"] },
+      ],
+    },
+  },
+  {
     id: "medbook",
     title: "MedBook",
     short: "MedBook",
@@ -138,6 +220,23 @@ const projects: Project[] = [
       { label: "Live demo", href: "https://opti-link-mu.vercel.app" },
       { label: "Source code", href: "https://github.com/ziu222/OptiLink" },
     ],
+  },
+  {
+    id: "typetrace",
+    title: "TypeTrace",
+    short: "TypeTrace",
+    category: "Team product",
+    summary:
+      "A typing trainer for Vietnamese and English. In the team I worked mainly on the games: live 1v1 ranked matches, falling-word rain, word chain against a bot, and the tutorial.",
+    meta: [
+      { label: "Type", value: "Team project" },
+      { label: "Role", value: "Full-stack, games" },
+      { label: "Stack", value: "MERN" },
+    ],
+    stack: ["React", "TypeScript", "Node.js", "Express", "MongoDB", "Tailwind CSS", "Vite"],
+    img: "/assets/img/shot-typetrace.webp",
+    alt: "TypeTrace typing test with a Vietnamese sentence",
+    links: [{ label: "Source code", href: "https://github.com/ziu222/TypeTrace" }],
   },
   {
     id: "music",
