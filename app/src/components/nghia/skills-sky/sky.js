@@ -42,18 +42,26 @@ export function mountSky(stage, { data, head, reduce: still }) {
   let raf = 0,
     seen = false,
     met = false,
-    gone = false;
+    gone = false,
+    beat = 0;
   // draws only while on screen; with motion off, only when something changed
   function tick(now) {
     raf = 0;
     if (gone) return;
-    drawStars(now);
+    const gap = now - beat;
+    beat = now;
+    // drifting on its own the sky moves under a pixel a frame: every other frame is enough
+    if (still || busy(now) || now - last > 30) drawStars(now, gap);
     if (!still && seen) kick();
   }
   function kick() {
     if (!raf && !gone && seen && met) raf = requestAnimationFrame(tick);
   }
 
+  // The Milky Way lies on its own layer under the stars. It is drawn small and rarely; the compositor turns and scales it.
+  const back = document.createElement("div");
+  back.className = "ng-sky-back";
+  back.setAttribute("aria-hidden", "true");
   const sc = $("canvas"),
     CON = data.c,
     bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -226,10 +234,19 @@ export function mountSky(stage, { data, head, reduce: still }) {
     c.h = Math.max(0.2, Math.max(...Y) - Math.min(...Y));
   }
   const need = (c) => {
-    if (c.a && !c.img) {
-      c.img = new Image();
-      c.img.onload = () => kick();
-      c.img.src = `/assets/sky/${c.id}.webp`;
+    if (c.a && !c.asked) {
+      // decoded away from the main thread, so a figure's first frame costs nothing
+      c.asked = true;
+      const img = new Image();
+      img.src = `/assets/sky/${c.id}.webp`;
+      img
+        .decode()
+        .then(() => createImageBitmap(img).catch(() => img))
+        .then((ready) => {
+          c.img = ready;
+          kick();
+        })
+        .catch(() => {});
     }
   };
   // the tour takes the famous ones, always hopping to the nearest not yet seen
@@ -285,7 +302,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
     spin = 0.6,
     over = -1,
     last = 0,
-    mwC = document.createElement("canvas"),
+    mwC = back.appendChild(document.createElement("canvas")),
     mwKey = "",
     dawn = 0,
     S3 = null,
@@ -295,7 +312,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
     aimT = 0,
     turnV = 1,
     slow = 16,
-    sharp = 2,
+    sharp = 1.5,
     wasKey = false,
     dragged = 0,
     named = "";
@@ -626,15 +643,13 @@ export function mountSky(stage, { data, head, reduce: still }) {
     D[n + 2] = 112 + 44 * t;
     D[n + 3] = 255 * Math.min(0.78, v * gain);
   }
-  function milky(R, F, cx, cy) {
-    const { W, CH: H } = S3,
-      q = 6,
-      w = Math.ceil(W / q),
+  function milky(R, F, cx, cy, W, H, q) {
+    const w = Math.ceil(W / q),
       h = Math.ceil(H / q),
       key =
         R.flat()
           .map((v) => v.toFixed(4))
-          .join() + [F, cx, cy].map((v) => v.toFixed(1));
+          .join() + [F, cx, cy, q].map((v) => v.toFixed(1));
     if (key === mwKey) return;
     mwKey = key;
     if (mwC.width !== w || mwC.height !== h) {
@@ -665,6 +680,34 @@ export function mountSky(stage, { data, head, reduce: still }) {
       }
     x.putImageData(im, 0, 0);
   }
+  // Seen from the pole, turning the sky turns the picture and zooming scales it: one drawing, kept, does for both.
+  let disc = null;
+  function milkyDisc(cx, cy, W, H) {
+    const rad = Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) / 6) * 6;
+    if (disc?.rad === rad && disc.F === S3.F0) return disc;
+    const turned = spin,
+      kept = mwC;
+    spin = 0;
+    mwC = disc?.c || back.appendChild(document.createElement("canvas"));
+    mwKey = "";
+    spare = null;
+    milky(wheel(), S3.F0, rad, rad, rad * 2, rad * 2, 6);
+    disc = { c: mwC, rad, F: S3.F0 };
+    spin = turned;
+    mwC = kept;
+    mwKey = "";
+    spare = null;
+    return disc;
+  }
+  // anything faster than the slow drift
+  const busy = (now) =>
+    fly ||
+    trip ||
+    grab ||
+    over >= 0 ||
+    now - arrived < 2400 ||
+    now - dawn < 3600 ||
+    now - eyeAt < 500;
   const vec0 = (a) => [Math.cos(a), Math.sin(a) * Math.cos(TILT), Math.sin(a) * Math.sin(TILT)];
   {
     const Z = CON.filter((c) => c.z);
@@ -753,7 +796,8 @@ export function mountSky(stage, { data, head, reduce: still }) {
   let gazeX = 0,
     gazeY = 0,
     eyeX = 0,
-    eyeY = 0;
+    eyeY = 0,
+    eyeAt = -1e9;
   listen(
     window,
     "pointermove",
@@ -761,6 +805,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
       if (e.pointerType !== "touch") {
         eyeX = e.clientX / window.innerWidth - 0.5;
         eyeY = e.clientY / window.innerHeight - 0.5;
+        if (stage.contains(e.target)) eyeAt = performance.now();
       }
     },
     { passive: true },
@@ -806,7 +851,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
           return [gx + p[0] * F, gy + p[1] * F];
         },
         a = k * c.hov * c.hov;
-      if (c.img?.complete && c.img.naturalWidth) {
+      if (c.img) {
         c.ready = still ? 1 : Math.min(1, (c.ready || 0) + S3.dt / 260);
         x.save();
         x.transform(
@@ -838,17 +883,17 @@ export function mountSky(stage, { data, head, reduce: still }) {
     x.globalAlpha = 1;
     x.globalCompositeOperation = "source-over";
   }
-  function drawStars(now) {
-    if (last && now - last < 200) {
-      slow += (now - last - slow) * 0.03;
-      if (slow > 26 && sharp > 1 && now - dawn > 4000) {
+  function drawStars(now, gap) {
+    if (gap < 200) {
+      slow += (gap - slow) * 0.03;
+      if (slow > 24 && sharp > 1 && now - dawn > 4000) {
         sharp = Math.max(1, sharp - 0.35);
         slow = 16;
       }
     }
     const [x, w, h] = fit(
       sc,
-      Math.min(sharp, Math.sqrt(6e6 / (sc.offsetWidth * sc.offsetHeight || 1))),
+      Math.min(sharp, Math.sqrt(3.6e6 / (sc.offsetWidth * sc.offsetHeight || 1))),
     );
     measureStars();
     const { cx: CX, cy: CY, tall } = S3,
@@ -925,8 +970,16 @@ export function mountSky(stage, { data, head, reduce: still }) {
       cy = CY;
     x.globalCompositeOperation = "source-over";
     x.globalAlpha = 1;
-    x.fillStyle = "#07060c";
-    x.fillRect(0, 0, w, h);
+    // the canvas is taller than the screen: paint only the part that can be seen, and a margin for scrolling
+    const box = sc.getBoundingClientRect(),
+      seeA = Math.max(0, -box.top - 240),
+      seeB = Math.min(h, window.innerHeight - box.top + 240);
+    x.save();
+    x.beginPath();
+    x.rect(0, seeA, w, Math.max(0, seeB - seeA));
+    x.clip();
+    S3.see = [seeA, seeB];
+    x.clearRect(0, seeA, w, Math.max(0, seeB - seeA));
     const pull = still || e ? 1 : 1 + 0.85 * (1 - ss(0, 3400, now - dawn)) ** 2;
     if (e < 1) {
       R = wheel();
@@ -959,18 +1012,28 @@ export function mountSky(stage, { data, head, reduce: still }) {
       x.fillStyle = q;
       x.fillRect(0, Math.min(a, b), w, Math.abs(a - b));
     }
-    x.globalAlpha = 1;
-    x.globalCompositeOperation = "source-over";
+    x.restore();
   }
   function drawLens(x, now, w, h, R, F, cx, cy, open, tall, e) {
     // e: 0 far out, only stars and the zodiac; 1 close in, everything
     const [r, u, f] = R;
-    milky(R, F, cx, cy);
     x.globalCompositeOperation = "source-over";
     x.imageSmoothingEnabled = true;
-    x.imageSmoothingQuality = "high";
+    x.imageSmoothingQuality = "medium";
     x.globalAlpha = open * (0.8 + 0.1 * e);
-    x.drawImage(mwC, 0, 0, mwC.width * 6, mwC.height * 6);
+    const lens = e ? mwC : milkyDisc(S3.mx, S3.my, w, h).c;
+    if (e) {
+      const q = fly || trip || grab ? 8 : 6;
+      milky(R, F, cx, cy, w, h, q);
+      mwC.style.transform = `scale(${q})`;
+    } else {
+      const k = (F / disc.F) * 6,
+        half = disc.rad / 6;
+      lens.style.transform = `translate(${cx}px,${cy}px) rotate(${-spin}rad) scale(${k}) translate(${-half}px,${-half}px)`;
+    }
+    mwC.style.visibility = e ? "visible" : "hidden";
+    if (disc) disc.c.style.visibility = e ? "hidden" : "visible";
+    back.style.opacity = (open * (0.8 + 0.1 * e)).toFixed(3);
     drawDeep(x, now, w, h, open * (1 - 0.55 * e));
     if (e < 0.4) drawWheel(x, now, open * (1 - ss(0, 0.35, e)), R, F, cx, cy);
     x.globalAlpha = 1;
@@ -994,7 +1057,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
       const k = (2 * F) / (1 + z),
         px = cx + (a * r[0] + b * r[1] + c * r[2]) * k,
         py = cy - (a * u[0] + b * u[1] + c * u[2]) * k;
-      if (px < -40 || px > w + 40 || py < -40 || py > h + 40) continue;
+      if (px < -40 || px > w + 40 || py < S3.see[0] - 40 || py > S3.see[1] + 40) continue;
       const m = RAW[i * 4 + 2],
         veil =
           e < 1
@@ -1025,7 +1088,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
         : c.hov + (hw - c.hov) * (1 - Math.exp(-S3.dt / (over >= 0 ? (hw ? 90 : 60) : 260)));
       c.glow = still ? want : c.glow + (want - c.glow) * (want ? 0.06 : 0.07);
       if (plane(R, c.f)[2] < edge + 0.05) return;
-      if (e < 1 && c.hov > 0.01 && c.img?.complete && c.img.naturalWidth) {
+      if (e < 1 && c.hov > 0.01 && c.img) {
         x.save();
         x.transform(
           ...affine(
@@ -1037,7 +1100,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
         x.drawImage(c.img, 0, 0, c.size, c.size);
         x.restore();
       }
-      if (c.glow > 0.01 && c.img?.complete && c.img.naturalWidth) {
+      if (c.glow > 0.01 && c.img) {
         const T = affine(
             c.a,
             c.a.map((p) => at2(p[2])),
@@ -1154,6 +1217,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
     }
   }
 
+  sc.before(back);
   const ro = new ResizeObserver(() => {
     S3 = null;
     kick();
@@ -1180,7 +1244,8 @@ export function mountSky(stage, { data, head, reduce: still }) {
       ends.abort();
       ro.disconnect();
       io.disconnect();
-      $$(".ng-sky-signs,.ng-sky-side").forEach((e) => e.remove());
+      $$(".ng-sky-signs,.ng-sky-side,.ng-sky-back").forEach((e) => e.remove());
+      sc.getContext("2d").clearRect(0, 0, sc.width, sc.height);
     },
   };
 }

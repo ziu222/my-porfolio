@@ -52,11 +52,16 @@ export function Starfield() {
     function draw(t: number) {
       ctx!.clearRect(0, 0, W, H);
       const scroll = window.scrollY;
+      // the skills section has a sky of its own: these stars give way to it
+      const sky = document.querySelector(".ng-sky-signs")?.parentElement?.getBoundingClientRect();
+      const skyTop = sky?.top ?? 0, skyEnd = sky ? sky.top + sky.height * 0.85 : 0;
       for (const s of stars) {
         const drift = reduce ? 0 : t * 0.004 * (0.3 + s.z);
         const py = ((s.y - scroll * (0.04 + s.z * 0.12) - drift) % H + H) % H;
+        const veil = sky ? Math.min(1, Math.max(0, skyTop - py, py - skyEnd) / 140) : 1;
+        if (!veil) continue;
         const px = (s.x + (reduce ? 0 : t * 0.0015 * s.z)) % W;
-        const a = reduce ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.tw + s.ph));
+        const a = veil * (reduce ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.tw + s.ph)));
         ctx!.fillStyle = `rgba(${s.c},${(a * (0.4 + s.z * 0.6)).toFixed(3)})`;
         ctx!.beginPath();
         ctx!.arc(px, py, s.r, 0, Math.PI * 2);
@@ -91,7 +96,7 @@ export function Starfield() {
       }
     }
 
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, drawnAt = 0, drawnY = -1;
     const loop = (t: number) => {
       const dt = last ? t - last : 16;
       last = t;
@@ -116,7 +121,13 @@ export function Starfield() {
         shoots = shoots.filter((s) => s.life > 0);
         // the opaque scroll-scrub journey sits above this canvas; skip painting while it fills the screen
         const cover = document.querySelector(".scroll-scrub");
-        if (!cover || cover.getBoundingClientRect().bottom < H) draw(t);
+        // left alone the stars creep a few pixels a second: every other frame is enough
+        const idle = !shoots.length && window.scrollY === drawnY && t - drawnAt < 30;
+        if (!idle && (!cover || cover.getBoundingClientRect().bottom < H)) {
+          draw(t);
+          drawnAt = t;
+          drawnY = window.scrollY;
+        }
       }
       raf = requestAnimationFrame(loop);
     };

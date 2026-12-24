@@ -28,13 +28,29 @@
   cursor: grabbing;
 }
 /* the canvas runs on behind the heading and the list, and fades out there */
-.ng-sky > canvas {
+.ng-sky > canvas,
+.ng-sky-back {
   position: absolute;
   left: 0;
   top: -190px;
   width: 100%;
   height: calc(100% + 430px);
   pointer-events: none;
+}
+.ng-sky-back {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    transparent,
+    #000 230px calc(100% - 520px),
+    transparent calc(100% - 20px)
+  );
+}
+.ng-sky-back canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 .ng-sky button {
   background: none;
@@ -209,7 +225,7 @@
     fill 0.35s,
     opacity 0.4s;
 }
-.ng-word path {
+.ng-word svg {
   animation: ng-wink 6s ease-in-out var(--w) infinite;
 }
 @keyframes ng-wink {
@@ -344,7 +360,8 @@
     height: 640px;
     margin-top: 0;
   }
-  .ng-sky > canvas {
+  .ng-sky > canvas,
+  .ng-sky-back {
     top: -170px;
     height: calc(100% + 330px);
   }
@@ -414,7 +431,7 @@
     height: 40px;
   }
 }
-html[data-motion="reduce"] :is(.ng-word path, .ng-found li) {
+html[data-motion="reduce"] :is(.ng-word svg, .ng-found li) {
   animation: none;
 }
 html[data-motion="reduce"] :is(.ng-fold, .ng-word svg, .ng-found img, .ng-sky-skyname) {
