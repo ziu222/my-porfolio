@@ -35,25 +35,28 @@ export type Study = {
 };
 
 type Feature = "rings" | "moon" | "satellites";
-/** A rendered planet image: where its disc sits inside the square frame (fractions of the side). */
-type Photo = { src: string; cx: number; cy: number; r: number };
+/** A rendered planet image, centred in a square frame; r is the disc radius as a fraction of the side. */
+type Photo = { src: string; r: number };
 type Body = { x: number; y: number; r: number; rgb: string; feature?: Feature; photo?: Photo };
 
-const photo = (name: string, cx: number, cy: number, r: number): Photo => ({ src: `/assets/planets/${name}.webp`, cx, cy, r });
+const photo = (name: string, r = 0.4): Photo => ({ src: `/assets/planets/${name}.webp`, r });
 
-// World layout (arbitrary units), in project order: the flagship three sweep left to right,
-// the supporting six cluster beyond them in two rows. Photo discs were measured per render;
-// Dishcover's rings are part of its render, so it needs no procedural ring.
+// World layout (arbitrary units), in project order: the flagship five zigzag left to right,
+// the supporting seven cluster beyond them. Dishcover's rings are part of its render,
+// so its disc is smaller in the frame and it needs no procedural ring.
 const BODIES: Body[] = [
-  { x: 0, y: 0, r: 1, rgb: "255,122,147", photo: photo("dishcover", 0.495, 0.445, 0.2) },
-  { x: 3.3, y: -1.6, r: 0.82, rgb: "120,160,240", feature: "moon", photo: photo("medbook", 0.497, 0.497, 0.404) },
-  { x: 6.2, y: 0.7, r: 0.76, rgb: "240,205,150", feature: "satellites", photo: photo("optilink", 0.508, 0.494, 0.439) },
-  { x: 8.6, y: -1.7, r: 0.4, rgb: "200,162,176" },
-  { x: 9.0, y: 1.2, r: 0.36, rgb: "150,205,200", photo: photo("codegym", 0.482, 0.495, 0.43) },
-  { x: 10.4, y: -0.2, r: 0.34, rgb: "225,170,110", photo: photo("vsl", 0.504, 0.493, 0.431) },
-  { x: 11.7, y: -1.8, r: 0.4, rgb: "220,215,210", photo: photo("deepchess", 0.497, 0.497, 0.391) },
-  { x: 12.0, y: 1.3, r: 0.38, rgb: "255,130,70", photo: photo("restaurant", 0.493, 0.491, 0.425) },
-  { x: 13.3, y: -0.1, r: 0.32, rgb: "170,195,225", photo: photo("puzzle", 0.498, 0.499, 0.402) },
+  { x: 0, y: 0, r: 1, rgb: "255,122,147", photo: photo("dishcover", 0.2) },
+  { x: 3.1, y: -1.8, r: 0.8, rgb: "96,178,255", photo: photo("atlas") },
+  { x: 4.8, y: 1.1, r: 0.74, rgb: "110,220,165", photo: photo("signbridge") },
+  { x: 6.5, y: -1.5, r: 0.74, rgb: "120,160,240", feature: "moon", photo: photo("medbook") },
+  { x: 8.0, y: 1.1, r: 0.66, rgb: "240,205,150", feature: "satellites", photo: photo("optilink") },
+  { x: 9.3, y: -1.7, r: 0.52, rgb: "255,104,92", photo: photo("typetrace") },
+  { x: 10.5, y: -0.2, r: 0.38, rgb: "200,162,176", photo: photo("music") },
+  { x: 10.3, y: 1.7, r: 0.36, rgb: "150,205,200", photo: photo("codegym") },
+  { x: 11.8, y: 0.9, r: 0.34, rgb: "225,170,110", photo: photo("vsl") },
+  { x: 11.6, y: -1.8, r: 0.4, rgb: "220,215,210", photo: photo("deepchess") },
+  { x: 13.3, y: 1.5, r: 0.38, rgb: "255,130,70", photo: photo("restaurant") },
+  { x: 13.0, y: -0.5, r: 0.32, rgb: "170,195,225", photo: photo("puzzle") },
 ];
 const TAU = Math.PI * 2;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -120,7 +123,7 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
         return { x: b.x - (W * 0.66 - W / 2) / z, y: b.y, z };
       }
       const z = Math.min(W * 0.26, H * 0.15) / b.r;
-      return { x: b.x, y: b.y + (H / 2 - H * 0.3) / z, z };
+      return { x: b.x, y: b.y + (H / 2 - H * 0.25) / z, z };
     };
 
     // camera tween: from wherever it is now to the target; planet-to-planet flights pull back mid-way
@@ -204,7 +207,7 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
         ctx.fillStyle = "#06050d";
         ctx.beginPath(); ctx.arc(sx, sy, R * 0.985, 0, TAU); ctx.fill();
         const S = R / b.photo.r;
-        ctx.drawImage(pic, sx - b.photo.cx * S, sy - b.photo.cy * S, S, S);
+        ctx.drawImage(pic, sx - S / 2, sy - S / 2, S, S);
         if (hot) {
           ctx.strokeStyle = `rgba(${b.rgb},0.7)`;
           ctx.lineWidth = 1.5;
@@ -339,6 +342,15 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
       window.removeEventListener("ng:open-project", onRequest);
     };
   }, [projects]);
+
+  // more names than the bar can show: keep the current one in view
+  const index = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = index.current!;
+    const li = ul.children[active] as HTMLElement | undefined;
+    const left = li ? li.offsetLeft - ul.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2 : 0;
+    ul.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [active]);
 
   const [study, setStudy] = useState(-1);
   const studyClose = useRef<HTMLButtonElement>(null);
@@ -494,7 +506,7 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
         <button type="button" className="ng-map-step" onClick={() => step(-1)} aria-label="Previous project">
           <CaretLeft size={16} weight="bold" />
         </button>
-        <ul>
+        <ul ref={index}>
           {projects.map((p, i) => (
             <li key={p.id} style={{ "--acc": BODIES[i]?.rgb ?? "255,122,147" } as CSSProperties}>
               <button type="button" aria-pressed={active === i} onClick={() => go(active === i ? -1 : i)}>
