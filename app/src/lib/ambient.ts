@@ -55,6 +55,8 @@ const trackLength = (t: Track) => t.chords.length * t.chordSeconds * LOOPS_PER_T
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let ducked = false;
+const loudness = () => (ducked ? 0 : VOLUME);
 let bus: GainNode | null = null;
 let voice: GainNode | null = null; // current track's submix, swapped on crossfade
 let analyser: AnalyserNode | null = null;
@@ -342,7 +344,7 @@ export const ambient = {
       const now = ctx!.currentTime;
       master!.gain.cancelScheduledValues(now);
       master!.gain.setValueAtTime(master!.gain.value, now);
-      master!.gain.linearRampToValueAtTime(VOLUME, now + 2.5);
+      master!.gain.linearRampToValueAtTime(loudness(), now + 2.5);
       needleDrop(ctx!);
       beginTrack();
     }
@@ -365,6 +367,17 @@ export const ambient = {
     stopTimer = window.setTimeout(() => void ctx?.suspend(), 1300);
     save("ng-sound", "off");
     emit();
+  },
+
+  /** Steps aside while something else on the page is making sound; the track keeps its place. */
+  duck(on: boolean) {
+    if (on === ducked) return;
+    ducked = on;
+    if (!playing || !ctx || !master) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(loudness(), now + (on ? 1.6 : 2.5));
   },
 
   // wanted-but-still-locked counts as off: a click here is the gesture that unlocks it

@@ -14,6 +14,7 @@ import { GalaxyHero } from "./galaxy-hero";
 import { Loader } from "./loader";
 import { MusicPlayer } from "./music-player";
 import { NovaCompanion, novaCue } from "./nova-companion";
+import { SecondSky } from "./second-sky/second-sky";
 import { sparkBurst } from "./sparks";
 import { Terminal } from "./terminal";
 import { useHeroSnap } from "./use-hero-snap";
@@ -517,6 +518,8 @@ export function NghiaPage() {
             </div>
           </div>
         </section>
+
+        <SecondSky key={`film-${epoch}`} />
       </main>
 
       <FactMeteors enabled={motion === "full"} />
