@@ -1,5 +1,5 @@
 import { Sparkle } from "@phosphor-icons/react";
-import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
@@ -15,10 +15,10 @@ import { Loader } from "./loader";
 import { MusicPlayer } from "./music-player";
 import { NovaCompanion, novaCue } from "./nova-companion";
 import { SecondSky } from "./second-sky/second-sky";
+import { SkillShelf, SkillsSky, type SkillGroup } from "./skills-sky/skills-sky";
 import { sparkBurst } from "./sparks";
 import { Terminal } from "./terminal";
 import { useHeroSnap } from "./use-hero-snap";
-import { OrbitStack, type StackGroup, type StackGroupId } from "./orbit-stack";
 import { ProjectMap, type Project } from "./project-map";
 import { Starfield } from "./starfield";
 import "./nghia.css";
@@ -353,60 +353,52 @@ const projects: Project[] = [
 ];
 
 
-const stackGroups: (StackGroup & { desc: string })[] = [
+const stackGroups: SkillGroup[] = [
   {
     id: "front",
-    color: "#FF7A93",
     title: "Frontend",
-    desc: "Modern interfaces built around the user experience.",
     items: [
-      { name: "React", logo: "react" },
-      { name: "TypeScript", logo: "typescript" },
-      { name: "JavaScript", logo: "javascript" },
-      { name: "Tailwind CSS", logo: "tailwindcss" },
-      { name: "Vite", logo: "vite" },
+      { name: "React" },
+      { name: "TypeScript" },
+      { name: "JavaScript" },
+      { name: "Tailwind CSS" },
+      { name: "Vite" },
     ],
   },
   {
     id: "back",
-    color: "#F4EFE6",
     title: "Backend",
-    desc: "API design, microservices and AI model integration.",
     items: [
-      { name: "Java", logo: "openjdk" },
-      { name: "Spring Boot", logo: "springboot" },
-      { name: "Spring AI", logo: "spring" },
-      { name: "Node.js", logo: "nodedotjs" },
-      { name: "FastAPI", logo: "fastapi" },
-      { name: "Python", logo: "python" },
-      { name: "Kafka", mono: "kf" },
+      { name: "Java" },
+      { name: "Spring Boot" },
+      { name: "Spring AI" },
+      { name: "Node.js" },
+      { name: "FastAPI" },
+      { name: "Python" },
+      { name: "Kafka" },
     ],
   },
   {
     id: "data",
-    color: "#C8A2B0",
     title: "Databases",
-    desc: "Data modeling, access control and vector search.",
     items: [
-      { name: "PostgreSQL", logo: "postgresql" },
-      { name: "pgvector", mono: "pg" },
-      { name: "Supabase", logo: "supabase" },
-      { name: "MongoDB", logo: "mongodb" },
+      { name: "PostgreSQL" },
+      { name: "pgvector" },
+      { name: "Supabase" },
+      { name: "MongoDB" },
     ],
   },
   {
     id: "cloud",
-    color: "#FFD9A8",
     title: "Cloud and tooling",
-    desc: "Packaging, deployment and team project management.",
     items: [
-      { name: "Docker", logo: "docker" },
-      { name: "AWS Lambda", logo: "awslambda" },
-      { name: "AWS Cognito", logo: "amazoncognito" },
-      { name: "Git", logo: "git" },
-      { name: "GitHub", logo: "github" },
-      { name: "Jira", logo: "jira" },
-      { name: "Terraform", mono: "tf" },
+      { name: "Docker" },
+      { name: "AWS Lambda" },
+      { name: "AWS Cognito" },
+      { name: "Git" },
+      { name: "GitHub" },
+      { name: "Jira" },
+      { name: "Terraform" },
     ],
   },
 ];
@@ -457,12 +449,11 @@ function useReveal() {
 export function NghiaPage() {
   useReveal();
   useHeroSnap("#projects", ".ng-map");
-  const [active, setActive] = useState<StackGroupId | null>(null);
   const [tech, setTechState] = useState<string | null>(null);
-  const setTech = (t: string | null) => {
+  const setTech = useCallback((t: string | null) => {
     setTechState(t);
-    if (t) novaCue({ mood: "starry", say: `${t}. The glowing lines lead to the projects that use it.` });
-  };
+    if (t) novaCue({ mood: "starry", say: `${t}. Its projects opened right below it; pick a planet to fly there.` });
+  }, []);
   // null until mounted: the server can't know the visitor's preference
   const initialMotion = useSyncExternalStore(noSubscribe, readMotion, () => null);
   const [picked, setPicked] = useState<MotionMode | null>(null);
@@ -524,52 +515,17 @@ export function NghiaPage() {
           </div>
         </section>
 
-        <section className="ng-section" id="skills" aria-labelledby="skills-title">
+        <section className="ng-section ng-skills" id="skills" aria-labelledby="skills-title">
           <div className="ng-wrap">
-            <div className="ng-head" data-reveal>
-              <p className="ng-index">02 / Skills</p>
-              <h2 className="ng-h2" id="skills-title"><Words text="Technical skills" /></h2>
-              <p className="ng-lede">Technologies I have used in real projects. Each planet is a technology; select one to see which projects use it.</p>
-            </div>
-            <div className="ng-stack">
-              <div className="ng-stack-visual" data-reveal>
-                <OrbitStack key={`orbit-${epoch}`} groups={stackGroups} active={active} tech={tech} onTech={setTech} projects={projects} />
-              </div>
-              <div className="ng-stack-groups">
-                {stackGroups.map((g) => (
-                  <div
-                    key={g.id}
-                    className={`ng-group ${active === g.id ? "is-active" : ""}`}
-                    data-group={g.id}
-                    data-reveal
-                    onMouseEnter={() => setActive(g.id)}
-                    onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(g.id)}
-                    onBlur={() => setActive(null)}
-                    tabIndex={0}
-                  >
-                    <div className="ng-group-head">
-                      <h3>{g.title}</h3>
-                      <p>{g.desc}</p>
-                    </div>
-                    <ul className="ng-tech">
-                      {g.items.map((t, ti) => (
-                        <li key={t.name} style={{ "--i": ti } as CSSProperties} data-on={tech === t.name ? "" : undefined}>
-                          <button type="button" aria-pressed={tech === t.name} onClick={() => setTech(tech === t.name ? null : t.name)}>
-                            {t.logo ? (
-                              <img src={`/assets/logos/${t.logo}.svg`} alt="" width={22} height={22} />
-                            ) : (
-                              <span className="ng-mono" aria-hidden="true">{t.mono}</span>
-                            )}
-                            {t.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <SkillsSky
+              key={`skysky-${epoch}`}
+              head={<>
+                <p className="ng-index">02 / Skills</p>
+                <h2 className="ng-h2" id="skills-title"><Words text="Technical skills" /></h2>
+              </>}
+            />
+            <p className="ng-lede ng-skills-lede">Technologies I have used in real projects. The brighter the star, the more projects use it. Pick one to see where it went to work.</p>
+            <SkillShelf groups={stackGroups} projects={projects} tech={tech} onTech={setTech} />
           </div>
         </section>
 
@@ -640,6 +596,12 @@ export function NghiaPage() {
           <a href="https://commons.wikimedia.org/wiki/File:Close-up_of_a_woman_putting_a_turntable_needle_on_the_vinyl.jpg" target="_blank" rel="noreferrer">vinyl record, Shixart1985 (CC BY 2.0)</a>,{" "}
           <a href="https://commons.wikimedia.org/wiki/File:MediaWiki_1.10_database_schema.png" target="_blank" rel="noreferrer">database schema (CC BY-SA 3.0)</a>,{" "}
           <a href="https://commons.wikimedia.org/wiki/File:Ghanaian_sign_language_interpreter_working_at_University_of_Education_Winneba.jpg" target="_blank" rel="noreferrer">sign language interpreter (CC BY-SA 4.0)</a>. Technology logos: Simple Icons.
+        </p>
+        <p className="ng-credits">
+          Night sky: constellation figures by Johan Meuris and lines from{" "}
+          <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noreferrer">Stellarium</a>{" "}
+          (figures recoloured, <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noreferrer">Free Art License 1.3</a>; lines CC BY-SA), star data from{" "}
+          <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noreferrer">d3-celestial, Olaf Frohn (BSD 3-Clause)</a>.
         </p>
       </footer>
       <BlackHole key={`hole-${epoch}`} />

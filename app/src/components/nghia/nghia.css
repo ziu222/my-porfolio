@@ -308,66 +308,6 @@ html[data-motion="reduce"] .ng-map-panel, html[data-motion="reduce"] .ng-map-pan
 .ng-tags li { font-size: 0.78rem; padding: 5px 11px; border-radius: 8px; background: rgba(244, 239, 230, 0.05); border: 1px solid var(--ng-line); color: var(--ng-star); }
 .ng-case-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 
-/* technology */
-.ng-stack { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
-@media (max-width: 980px) { .ng-stack { grid-template-columns: 1fr; } }
-.ng-stack-visual { position: sticky; top: 100px; }
-@media (max-width: 980px) { .ng-stack-visual { position: relative; top: 0; } }
-.ng-galaxy {
-  position: relative; height: clamp(420px, 70vh, 640px); border-radius: 28px; overflow: hidden; border: 1px solid var(--ng-line);
-  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 122, 147, 0.1), transparent 70%), rgba(14, 12, 22, 0.8);
-  cursor: grab; touch-action: pan-y;
-}
-.ng-galaxy:active { cursor: grabbing; }
-.ng-galaxy canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* skill constellation: project stars the threads reach for */
-.ng-const { position: absolute; z-index: 2; top: 18px; left: 18px; right: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; margin: 0; padding: 0; pointer-events: none; }
-.ng-const li { pointer-events: auto; opacity: 0; transform: translateY(-10px) scale(0.92); animation: ng-node 0.55s var(--ng-ease) forwards; animation-delay: calc(var(--i) * 90ms + 380ms); }
-@keyframes ng-node { to { opacity: 1; transform: none; } }
-.ng-const button {
-  display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 16px 0 12px; border-radius: 999px;
-  border: 1px solid rgba(255, 122, 147, 0.5); background: rgba(19, 17, 28, 0.94); color: var(--ng-star);
-  font: 600 0.86rem var(--ng-display); cursor: pointer; box-shadow: 0 10px 26px -12px rgba(255, 122, 147, 0.7);
-  transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ng-ease);
-}
-.ng-const button:hover { background: var(--ng-rose); color: var(--ng-space); transform: translateY(-2px); }
-.ng-const button:hover .ng-const-star { background: var(--ng-space); box-shadow: none; }
-.ng-const button:focus-visible { outline: 2px solid var(--ng-rose); outline-offset: 3px; }
-.ng-const-star { width: 8px; height: 8px; border-radius: 50%; background: var(--ng-rose-soft); box-shadow: 0 1px 8px 1px rgba(255, 122, 147, 0.9); }
-.ng-galaxy-caption { position: absolute; z-index: 2; left: 20px; right: 16px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
-.ng-galaxy-caption p { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--ng-muted); max-width: 52ch; }
-.ng-galaxy-caption button { pointer-events: auto; flex: 0 0 auto; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(244, 239, 230, 0.22); background: rgba(7, 6, 12, 0.7); color: var(--ng-star); font: 500 0.8rem var(--ng-body); cursor: pointer; transition: border-color 0.25s; }
-.ng-galaxy-caption button:hover { border-color: var(--ng-rose); }
-html[data-motion="reduce"] .ng-const li { opacity: 1; transform: none; animation: ng-fade 0.3s ease both; }
-.ng-stack-groups { display: flex; flex-direction: column; gap: 14px; }
-.ng-group {
-  --gc: var(--ng-rose);
-  position: relative; padding: 22px 22px 20px; border-radius: 22px; background: rgba(19, 17, 28, 0.93); border: 1px solid var(--ng-line);
-  transition: border-color 0.4s, transform 0.6s var(--ng-ease), background-color 0.4s; outline: none;
-}
-.ng-group[data-group="back"] { --gc: var(--ng-star); }
-.ng-group[data-group="data"] { --gc: var(--ng-mauve); }
-.ng-group[data-group="cloud"] { --gc: #ffd9a8; }
-.ng-group::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gc); opacity: 0.35; transition: opacity 0.4s; }
-.ng-group.is-active, .ng-group:focus-visible { border-color: color-mix(in srgb, var(--gc) 45%, transparent); transform: translateX(6px); background: rgba(26, 23, 38, 0.9); }
-.ng-group.is-active::before { opacity: 1; }
-.ng-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 14px; }
-.ng-group h3 { font-family: var(--ng-display); font-size: 1.2rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
-.ng-group-head p { margin: 0; font-size: 0.86rem; color: var(--ng-muted); }
-.ng-tech { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
-@media (max-width: 520px) { .ng-tech { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ng-tech li { display: flex; border-radius: 12px; background: rgba(7, 6, 12, 0.5); border: 1px solid var(--ng-line); font-size: 0.88rem; font-weight: 500; transition: border-color 0.3s, transform 0.4s var(--ng-ease); }
-/* chips pop in after their group card lands */
-.ng-group .ng-tech li { opacity: 0; scale: 0.9; transition: opacity 0.6s var(--ng-ease), scale 0.7s var(--ng-ease), border-color 0.3s, transform 0.4s var(--ng-ease); transition-delay: calc(var(--i) * 55ms + 250ms), calc(var(--i) * 55ms + 250ms), 0s, 0s; }
-.ng-group[data-in] .ng-tech li { opacity: 1; scale: 1; }
-html:not([data-motion]) .ng-group .ng-tech li { opacity: 1; scale: 1; }
-.ng-tech li:hover { border-color: color-mix(in srgb, var(--gc) 50%, transparent); transform: translateY(-2px); }
-.ng-tech img { width: 20px; height: 20px; filter: brightness(0) invert(0.94); opacity: 0.9; flex: 0 0 auto; }
-.ng-tech button { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 42px; padding: 10px 12px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ng-tech button:focus-visible { outline: 2px solid var(--ng-rose); outline-offset: 2px; }
-.ng-tech li[data-on] { border-color: color-mix(in srgb, var(--gc) 70%, transparent); background: color-mix(in srgb, var(--gc) 14%, rgba(7, 6, 12, 0.6)); }
-.ng-mono { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: rgba(244, 239, 230, 0.9); color: var(--ng-space); font-size: 0.62rem; font-weight: 700; flex: 0 0 auto; }
-
 /* about */
 .ng-about { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
 @media (max-width: 900px) { .ng-about { grid-template-columns: 1fr; } }
@@ -446,7 +386,6 @@ html[data-motion="reduce"] .ng-nav { animation: none; }
 html[data-motion="reduce"] [data-reveal],
 html[data-motion="reduce"] [data-reveal][data-side="above"] { transform: none; transition: opacity 0.6s ease; }
 html[data-motion="reduce"] .ng-w { transform: none; filter: none; }
-html[data-motion="reduce"] .ng-group .ng-tech li { scale: 1; }
 html[data-motion="reduce"] .ng-orbit { animation: none; }
 html[data-motion="reduce"] .ng-page .scroll-scrub__media { transform: none; }
 html[data-motion="reduce"] .ng-page .scroll-scrub__copy > * { animation-name: ng-fade; }

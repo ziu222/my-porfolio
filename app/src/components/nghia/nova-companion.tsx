@@ -35,8 +35,8 @@ const SECTIONS: { id: string; spot: Spot; pose: NovaMood; hello: NovaMood; lines
     id: "skills", spot: "dock", pose: "juggle", hello: "juggle",
     lines: [
       "These are the technologies Nghia builds with.",
-      "Pick one and the orbit shows which projects use it.",
-      "Hover a group on the right to see where it sits in the orbit.",
+      "Pick one and the projects that use it open right below.",
+      "That is the real night sky up there. Pick a constellation to fly to it.",
     ],
   },
   {
