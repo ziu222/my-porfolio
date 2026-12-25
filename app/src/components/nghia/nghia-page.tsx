@@ -82,6 +82,52 @@ const projects: Project[] = [
     },
   },
   {
+    id: "sctv",
+    title: "SCTV Portal",
+    short: "SCTV Portal",
+    category: "Internship project",
+    summary:
+      "The customer self-service portal for SCTV cable TV and internet customers, rebuilt on .NET 10 and React, with a new publishing module for news. Internship project, not yet in production.",
+    meta: [
+      { label: "Role", value: "Software Engineer Intern" },
+      { label: "Period", value: "Oct 2026 to present" },
+      { label: "Status", value: "Not yet in production" },
+    ],
+    stack: ["C#", ".NET", "React", "TypeScript", "SQL Server", "Tailwind CSS", "Dapper", "TanStack Query"],
+    img: "/assets/img/shot-sctv.webp",
+    alt: "Overview page of the SCTV portal with the balance due and active services, demo data",
+    study: {
+      role: "Software Engineer Intern at SCTV Online.",
+      problem:
+        "The old portal worked, but it was hard to change safely. It was an ASP.NET MVC app with web and mobile logic duplicated, and its invoice PDFs relied on a library that could not load on modern .NET.",
+      built: [
+        "A .NET 10 Web API with 99 endpoints and a React 19 frontend for bills, payments, e-invoices and loyalty. I traced each legacy feature from view to stored procedure, wrote up the findings for my mentor, then moved the features over one group at a time.",
+        "A news publishing module the old site never had: a Tiptap block editor with review comments, version history, scheduled publishing, and approval by someone other than the author.",
+        "Protection against lost edits: each save sends the version it started from (If-Match), and a stale one gets HTTP 409. Drafts autosave separately, so an autosave never raises a false conflict.",
+        "Invoice PDFs on Apache FOP 2.9 running through IKVM 8, with the existing XSLT templates kept.",
+        "A development-only demo mode that swaps databases and partner APIs for in-memory data, so the portal runs without a VPN.",
+      ],
+      result: [
+        "1,262 backend tests and 789 frontend tests passing on 24 December 2026.",
+        "Architecture tests fail when someone writes inline SQL: data access goes through stored procedures only.",
+        "Not yet in production. Account flows and the article workflow ran against the internship database; billing, invoices, payments and loyalty still need integration testing with the company's systems.",
+      ],
+      shots: [
+        { img: "/assets/img/sctv-billing.webp", alt: "Billing lookup with a table of monthly charges", title: "Billing", text: "Charges, payments and the balance due, up to three months at a time. All screens show demo data." },
+        { img: "/assets/img/sctv-review.webp", alt: "Article editor with a comment panel on the right", title: "Article editor", text: "A reviewer's comment stays attached to the paragraph it is about." },
+        { img: "/assets/img/sctv-layout.webp", alt: "News page layout editor with a live preview", title: "Layout editor", text: "Editors reorder or hide blocks. The preview uses the same components as the public page." },
+        { img: "/assets/img/sctv-news.webp", alt: "Public news page with a featured story", title: "Public news page", text: "A featured story, the latest posts and one strip per category." },
+      ],
+      arch: [
+        { title: "React", parts: ["Feature folders", "TanStack Query", "Shared API client"] },
+        { title: "Endpoint", parts: ["One class per route", "Permission check"] },
+        { title: "Use case", parts: ["Business rules"] },
+        { title: "Repository", parts: ["Dapper", "Typed SQL parameters"] },
+        { title: "SQL Server", parts: ["Stored procedures only"] },
+      ],
+    },
+  },
+  {
     id: "atlas",
     title: "Atlas",
     short: "Atlas",
@@ -372,6 +418,8 @@ const stackGroups: SkillGroup[] = [
       { name: "Java" },
       { name: "Spring Boot" },
       { name: "Spring AI" },
+      { name: "C#" },
+      { name: ".NET" },
       { name: "Node.js" },
       { name: "FastAPI" },
       { name: "Python" },
@@ -386,6 +434,7 @@ const stackGroups: SkillGroup[] = [
       { name: "pgvector" },
       { name: "Supabase" },
       { name: "MongoDB" },
+      { name: "SQL Server" },
     ],
   },
   {

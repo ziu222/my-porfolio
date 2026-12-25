@@ -30,6 +30,8 @@ export type Study = {
   problem: string;
   built: string[];
   result: string[];
+  /** Product screens with a caption each. */
+  shots?: { img: string; alt: string; title: string; text: string }[];
   /** Architecture as left-to-right layers; each layer's parts talk to the next layer's. */
   arch?: { title: string; parts: string[] }[];
 };
@@ -41,22 +43,23 @@ type Body = { x: number; y: number; r: number; rgb: string; feature?: Feature; p
 
 const photo = (name: string, r = 0.4): Photo => ({ src: `/assets/planets/${name}.webp`, r });
 
-// World layout (arbitrary units), in project order: the flagship five zigzag left to right,
+// World layout (arbitrary units), in project order: the flagship six zigzag left to right,
 // the supporting seven cluster beyond them. Dishcover's rings are part of its render,
 // so its disc is smaller in the frame and it needs no procedural ring.
 const BODIES: Body[] = [
   { x: 0, y: 0, r: 1, rgb: "255,122,147", photo: photo("dishcover", 0.2) },
-  { x: 3.1, y: -1.8, r: 0.8, rgb: "96,178,255", photo: photo("atlas") },
-  { x: 4.8, y: 1.1, r: 0.74, rgb: "110,220,165", photo: photo("signbridge") },
-  { x: 6.5, y: -1.5, r: 0.74, rgb: "120,160,240", feature: "moon", photo: photo("medbook") },
-  { x: 8.0, y: 1.1, r: 0.66, rgb: "240,205,150", feature: "satellites", photo: photo("optilink") },
-  { x: 9.3, y: -1.7, r: 0.52, rgb: "255,104,92", photo: photo("typetrace") },
-  { x: 10.5, y: -0.2, r: 0.38, rgb: "200,162,176", photo: photo("music") },
-  { x: 10.3, y: 1.7, r: 0.36, rgb: "150,205,200", photo: photo("codegym") },
-  { x: 11.8, y: 0.9, r: 0.34, rgb: "225,170,110", photo: photo("vsl") },
-  { x: 11.6, y: -1.8, r: 0.4, rgb: "220,215,210", photo: photo("deepchess") },
-  { x: 13.3, y: 1.5, r: 0.38, rgb: "255,130,70", photo: photo("restaurant") },
-  { x: 13.0, y: -0.5, r: 0.32, rgb: "170,195,225", photo: photo("puzzle") },
+  { x: 3.3, y: -2.0, r: 0.78, rgb: "176,140,255", photo: photo("sctv") },
+  { x: 4.6, y: 1.1, r: 0.76, rgb: "96,178,255", photo: photo("atlas") },
+  { x: 6.2, y: -1.6, r: 0.74, rgb: "110,220,165", photo: photo("signbridge") },
+  { x: 7.8, y: 1.1, r: 0.72, rgb: "120,160,240", feature: "moon", photo: photo("medbook") },
+  { x: 9.3, y: -1.6, r: 0.64, rgb: "240,205,150", feature: "satellites", photo: photo("optilink") },
+  { x: 10.4, y: 0.9, r: 0.5, rgb: "255,104,92", photo: photo("typetrace") },
+  { x: 11.4, y: -0.6, r: 0.38, rgb: "200,162,176", photo: photo("music") },
+  { x: 11.6, y: 2.1, r: 0.36, rgb: "150,205,200", photo: photo("codegym") },
+  { x: 12.6, y: 0.7, r: 0.34, rgb: "225,170,110", photo: photo("vsl") },
+  { x: 12.2, y: -2.0, r: 0.4, rgb: "220,215,210", photo: photo("deepchess") },
+  { x: 13.8, y: 1.8, r: 0.38, rgb: "255,130,70", photo: photo("restaurant") },
+  { x: 13.6, y: -0.7, r: 0.32, rgb: "170,195,225", photo: photo("puzzle") },
 ];
 const TAU = Math.PI * 2;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -474,6 +477,21 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
                 <ul>{shown.study.result.map((b) => <li key={b}>{b}</li>)}</ul>
               </div>
             </div>
+            {shown.study.shots ? (
+              <div className="ng-study-shots">
+                <h4>Screens</h4>
+                <ul>
+                  {shown.study.shots.map((s) => (
+                    <li key={s.img}>
+                      <figure>
+                        <img src={s.img} alt={s.alt} width={1280} height={800} loading="lazy" decoding="async" />
+                        <figcaption><b>{s.title}.</b> {s.text}</figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {shown.study.arch ? (
               <figure className="ng-arch">
                 <figcaption>Architecture</figcaption>

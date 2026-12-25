@@ -200,7 +200,7 @@ html:not([data-motion]) .ng-w { opacity: 1; transform: none; filter: none; }
 }
 .ng-map-panel[data-active] { opacity: 1; pointer-events: auto; transform: translateY(-50%); transition-delay: 0.35s; }
 .ng-map-close {
-  position: absolute; top: -6px; right: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  position: absolute; z-index: 1; top: -6px; right: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid rgba(244, 239, 230, 0.2); background: rgba(7, 6, 12, 0.7); color: var(--ng-star); cursor: pointer; transition: background-color 0.3s, color 0.3s;
 }
 .ng-map-close:hover { background: var(--ng-rose); color: var(--ng-space); }
@@ -256,6 +256,12 @@ html:has(.ng-map[data-study]) { overflow: hidden; }
 .ng-study-built li, .ng-study-result li { position: relative; padding-left: 18px; color: var(--ng-muted); line-height: 1.65; }
 .ng-study-built li::before, .ng-study-result li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 7px; height: 2px; border-radius: 2px; background: rgb(var(--acc)); }
 /* architecture: layers left to right, each passing to the next */
+.ng-study-shots { margin: 40px 0 0; }
+.ng-study-shots ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 24px; }
+.ng-study-shots figure { margin: 0; }
+.ng-study-shots img { display: block; width: 100%; height: auto; border-radius: 12px; outline: 1px solid rgba(var(--acc), 0.3); filter: brightness(0.93); }
+.ng-study-shots figcaption { margin-top: 10px; color: var(--ng-muted); font-size: 0.92rem; line-height: 1.55; }
+.ng-study-shots b { color: var(--ng-star); font-weight: 600; }
 .ng-arch { margin: 40px 0 0; }
 .ng-arch figcaption { margin: 0 0 14px; font-family: var(--ng-display); font-size: 1.05rem; font-weight: 700; color: rgb(var(--acc)); }
 .ng-arch > ol { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; overflow-x: auto; padding-bottom: 6px; }
@@ -271,6 +277,7 @@ html:has(.ng-map[data-study]) { overflow: hidden; }
   .ng-map-panel .ng-case-links { flex-wrap: wrap; }
   .ng-study-grid { grid-template-columns: 1fr; gap: 26px; }
   .ng-study-built { grid-row: auto; }
+  .ng-study-shots ul { grid-template-columns: 1fr; }
   .ng-arch > ol { flex-direction: column; gap: 26px; overflow: visible; }
   .ng-arch > ol > li + li::before { left: 16px; top: -26px; transform: rotate(90deg); }
 }
