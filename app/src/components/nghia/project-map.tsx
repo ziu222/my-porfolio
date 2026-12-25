@@ -30,6 +30,8 @@ export type Study = {
   problem: string;
   built: string[];
   result: string[];
+  /** Product screens with a caption each. */
+  shots?: { img: string; alt: string; title: string; text: string }[];
   /** Architecture as left-to-right layers; each layer's parts talk to the next layer's. */
   arch?: { title: string; parts: string[] }[];
 };
@@ -475,6 +477,21 @@ export function ProjectMap({ projects }: { projects: Project[] }) {
                 <ul>{shown.study.result.map((b) => <li key={b}>{b}</li>)}</ul>
               </div>
             </div>
+            {shown.study.shots ? (
+              <div className="ng-study-shots">
+                <h4>Screens</h4>
+                <ul>
+                  {shown.study.shots.map((s) => (
+                    <li key={s.img}>
+                      <figure>
+                        <img src={s.img} alt={s.alt} width={1280} height={800} loading="lazy" decoding="async" />
+                        <figcaption><b>{s.title}.</b> {s.text}</figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {shown.study.arch ? (
               <figure className="ng-arch">
                 <figcaption>Architecture</figcaption>
