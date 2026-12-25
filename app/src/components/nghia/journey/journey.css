@@ -1,0 +1,126 @@
+/* the journey (journey.tsx): one screen that stays put while the scroll flies from stop to stop */
+.ng-ride { position: relative; height: 580vh; }
+.ng-ride-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.ng-ride-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ng-ride-end { position: absolute; left: 0; right: 0; bottom: 0; height: 100vh; height: 100svh; pointer-events: none; }
+.ng-ride-mood { position: absolute; inset: 0; opacity: 0; background: radial-gradient(70% 90% at 74% 42%, rgba(var(--m), 0.3), transparent), radial-gradient(60% 70% at 8% 100%, rgba(var(--m), 0.13), transparent); }
+/* the section comes out of the dark at the top; the shade below keeps the row of stops readable */
+.ng-ride-stage::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(var(--ng-space), transparent); pointer-events: none; }
+.ng-ride-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; opacity: var(--shade, 1); background: linear-gradient(transparent, rgba(7, 6, 12, 0.82) 60%); transition: opacity 0.8s; pointer-events: none; }
+.ng-ride-in { position: absolute; z-index: 1; inset: 0; width: min(1180px, 100% - 40px); margin-inline: auto; pointer-events: none; }
+.ng-ride-head { position: absolute; left: 0; top: 112px; margin: 0; font: 500 1.05rem/1.6 var(--ng-body); color: var(--ng-muted); }
+
+.ng-stop { position: absolute; left: 0; top: 50%; width: min(640px, 48vw); visibility: hidden; }
+.ng-stop :is(h2, h3) { margin: 0 0 0 -0.04em; font-family: var(--ng-display); font-size: min(calc(var(--s) * 1rem), calc(var(--s) * 1.1vw)); font-weight: 700; line-height: 0.94; letter-spacing: -0.045em; text-wrap: balance; text-shadow: 0 0 0.55em rgba(var(--t), 0.28); }
+.ng-stop-letters { display: contents; }
+.ng-stop-letters span { display: inline-block; white-space: nowrap; }
+.ng-stop-letters b { display: inline-block; font-weight: inherit; color: color-mix(in srgb, #f8f2ea, rgb(var(--t)) var(--warm)); will-change: transform, opacity; }
+.ng-stop-role { display: block; margin: 0 0 18px; font-weight: 500; font-size: 1.12rem; line-height: 1.6; color: rgb(var(--t)); }
+.ng-stop-beam { position: relative; display: block; height: 1px; width: min(380px, 80%); margin: 30px 0 24px; transform-origin: 0 0; background: linear-gradient(90deg, rgba(var(--t), 0), rgba(var(--t), 0.9) 70%, #fff); }
+.ng-stop-beam::after { content: ""; position: absolute; right: -13px; top: -13px; width: 27px; height: 27px; border-radius: 50%; background: radial-gradient(closest-side, #fff 0 9%, rgba(var(--t), 0.75) 14%, rgba(var(--t), 0.18) 45%, transparent); }
+.ng-stop p { margin: 0; max-width: 29ch; font-size: 1.4rem; line-height: 1.5; letter-spacing: -0.008em; color: #cfc4d0; }
+.ng-stop p span { display: inline-block; white-space: pre; }
+.ng-stop p em { font-style: normal; font-weight: 600; color: var(--ng-star); }
+
+/* three facts on a small constellation */
+.ng-facts { position: relative; width: min(460px, 100%); margin: 26px 0 0; }
+.ng-facts ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ng-facts svg { position: absolute; left: 0; top: 0; width: 60px; height: 100%; overflow: visible; }
+.ng-facts path { fill: none; stroke: rgba(var(--t), 0.55); stroke-width: 1; }
+.ng-facts li { --dx: 12px; position: relative; padding-left: 58px; }
+.ng-facts li:nth-child(2) { --dx: 34px; }
+.ng-facts li:nth-child(3) { --dx: 18px; }
+.ng-facts li::before { content: ""; position: absolute; left: calc(var(--dx) - 15px); top: -3px; width: 30px; height: 30px; background: radial-gradient(closest-side, #fff 0 10%, rgba(var(--t), 0.8) 16%, rgba(var(--t), 0.2) 42%, transparent); }
+.ng-facts b { display: block; font: 600 1.16rem/1.3 var(--ng-display); letter-spacing: -0.01em; color: color-mix(in srgb, #f8f2ea 72%, rgb(var(--t))); }
+.ng-facts small { display: block; margin-top: 2px; font-size: 0.95rem; line-height: 1.45; color: #c0b6c6; }
+
+/* smaller projects, strung on a line of five stars */
+.ng-repos { position: relative; width: min(560px, 100%); margin: 20px 0 0 -12px; }
+.ng-repos ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.ng-repos svg { position: absolute; inset: 0 0 auto; width: 100%; height: 62px; overflow: visible; }
+.ng-repos path { fill: none; stroke: rgba(var(--t), 0.55); vector-effect: non-scaling-stroke; }
+.ng-repos a { position: relative; display: block; height: 92px; padding-top: calc(var(--y) * 1px + 20px); text-align: center; font: 600 1.04rem/1.3 var(--ng-display); letter-spacing: -0.01em; color: color-mix(in srgb, #f8f2ea 72%, rgb(var(--t))); text-decoration: none; pointer-events: auto; }
+.ng-repos a::before { content: ""; position: absolute; left: calc(50% - 17px); top: calc(var(--y) * 1px - 17px); width: 34px; height: 34px; background: radial-gradient(closest-side, #fff 0 10%, rgba(var(--t), 0.85) 16%, rgba(var(--t), 0.22) 42%, transparent); transition: transform 0.5s var(--ng-ease); }
+@media (hover: hover) {
+  .ng-repos a:hover { color: #fff; }
+  .ng-repos a:hover::before { transform: scale(1.7); }
+}
+
+/* the last view */
+.ng-stop--end { left: 50%; top: 39%; width: min(900px, 100%); text-align: center; }
+.ng-stop--end h2 { max-width: 8em; margin-inline: auto; }
+.ng-stop--end p { max-width: 52ch; margin-inline: auto; font-size: 1.14rem; text-wrap: balance; }
+.ng-stop--end .ng-stop-beam { margin-inline: auto; background: linear-gradient(90deg, transparent, rgba(var(--t), 0.9), transparent); }
+.ng-stop--end .ng-stop-beam::after { right: calc(50% - 13px); }
+.ng-stop-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; pointer-events: auto; }
+.ng-stop-go .ng-cta--ghost { backdrop-filter: none; }
+
+/* the row of stops */
+.ng-ride-plan { position: absolute; right: 0; bottom: 30px; display: flex; width: min(760px, 64%); margin: 0; padding: 0; list-style: none; pointer-events: auto; }
+.ng-ride-plan li { position: relative; flex: 1; }
+.ng-ride-plan li:first-child { flex: 1.35; }
+.ng-ride-plan li:last-child { flex: none; }
+.ng-ride-plan button { position: relative; display: block; min-height: 48px; padding: 20px 12px 0 0; border: 0; background: none; font: inherit; font-size: 0.9rem; text-align: left; white-space: nowrap; color: var(--ng-muted); cursor: pointer; transition: color 0.3s; }
+.ng-ride-plan button::before { content: ""; position: absolute; z-index: 1; left: 0; top: 5px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: var(--ng-space); border: 1.5px solid rgba(255, 179, 194, 0.6); transition: background 0.4s, box-shadow 0.4s; }
+.ng-ride-plan i { pointer-events: none; position: absolute; left: 12px; right: 3px; top: 9px; height: 1px; background: rgba(244, 239, 230, 0.16); }
+.ng-ride-plan i b { display: block; height: 1px; background: var(--ng-rose); transform: scaleX(0); transform-origin: 0 0; }
+.ng-ride-plan [data-at="past"] button::before { background: var(--ng-rose); border-color: var(--ng-rose); }
+.ng-ride-plan [data-at="now"] button { color: var(--ng-star); }
+.ng-ride-plan [data-at="now"] button::before { background: #fff; border-color: #fff; box-shadow: 0 0 14px 4px rgba(255, 122, 147, 0.8); }
+@media (hover: hover) { .ng-ride-plan button:hover { color: var(--ng-star); } }
+
+/* low laptop screens */
+@media (min-width: 821px) and (max-height: 820px) {
+  .ng-stop :is(h2, h3) { font-size: min(calc(var(--s) * 0.8rem), calc(var(--s) * 1vw)); }
+  .ng-stop-role { margin-bottom: 10px; }
+  .ng-stop-beam { margin: 20px 0 16px; }
+  .ng-stop p { font-size: 1.2rem; }
+  .ng-facts { margin-top: 16px; }
+  .ng-facts ul { gap: 8px; }
+  .ng-stop--end p { max-width: 58ch; font-size: 1.05rem; }
+  .ng-stop-go { margin-top: 18px; }
+}
+@media (max-width: 820px) {
+  .ng-ride-stage::after { height: 48%; background: linear-gradient(transparent, rgba(7, 6, 12, 0.86) 45%); }
+  .ng-ride-head { top: 122px; font-size: 0.98rem; }
+  .ng-stop { top: auto; bottom: 104px; width: 100%; }
+  .ng-stop :is(h2, h3) { font-size: min(calc(var(--s) * 0.62rem), calc(var(--s) * 2.5vw)); }
+  .ng-stop-role { margin-bottom: 10px; font-size: 1rem; }
+  .ng-stop-beam { width: 62%; margin: 20px 0 16px; }
+  .ng-stop p { max-width: 32ch; font-size: 1.08rem; }
+  .ng-facts { margin-top: 14px; }
+  .ng-facts ul { gap: 7px; }
+  .ng-facts li { padding-left: 46px; }
+  .ng-facts b { font-size: 1.02rem; }
+  .ng-facts small { margin: 0; font-size: 0.88rem; }
+  .ng-repos { width: auto; margin: 14px -10px 0; }
+  .ng-repos a { height: 82px; font-size: 0.84rem; }
+  .ng-stop--end { top: 38%; bottom: auto; }
+  .ng-stop--end h2 { font-size: min(3.4rem, 12vw); }
+  .ng-stop--end p { font-size: 1.02rem; }
+  .ng-stop-go { margin-top: 20px; }
+  /* the record player and Nova have the bottom edge */
+  .ng-ride-plan { left: 0; right: 0; top: 76px; bottom: auto; width: 100%; }
+  .ng-ride-plan li:first-child { flex: 1; }
+  .ng-ride-plan button { width: 44px; min-height: 44px; padding: 0; font-size: 0; }
+  .ng-ride-plan button::before { top: 18px; }
+  .ng-ride-plan i { top: 22px; }
+}
+@media (max-width: 820px) and (max-height: 760px) {
+  .ng-facts small { display: none; }
+  .ng-facts ul { gap: 4px; }
+  .ng-stop--end h2 { font-size: min(2.6rem, 10.5vw); }
+  .ng-stop--end p { font-size: 0.95rem; }
+  .ng-stop--end .ng-stop-beam { margin: 14px auto 12px; }
+  .ng-stop-go { margin-top: 14px; }
+}
+
+/* no script, or the engine did not load: a plain list */
+:is(html:not([data-motion]) .ng-ride, .ng-ride[data-static]) {
+  height: auto;
+  & .ng-ride-stage { position: static; height: auto; overflow: visible; }
+  & :is(canvas, .ng-ride-plan, .ng-ride-mood, .ng-facts svg) { display: none; }
+  & .ng-ride-stage::before, & .ng-ride-stage::after { display: none; }
+  & .ng-ride-in { position: static; display: grid; gap: 72px; padding-block: 60px 120px; pointer-events: auto; }
+  & :is(.ng-ride-head, .ng-stop) { position: static; width: auto; visibility: visible; }
+}

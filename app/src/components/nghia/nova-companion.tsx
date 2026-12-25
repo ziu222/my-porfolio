@@ -10,7 +10,7 @@ type Cue = { mood: NovaMood; say?: string; ms?: number };
 /** Anything on the page can make Nova react: `novaCue({ mood: "starry", say: "Nice pick." })`. */
 export const novaCue = (cue: Cue) => window.dispatchEvent(new CustomEvent<Cue>("ng:nova", { detail: cue }));
 
-type Spot = "dock" | "map" | "badge" | "contact";
+type Spot = "dock" | "map" | "trail" | "badge" | "contact";
 // Nova is the tour guide: per section, where it stands, the pose it holds and the tips it gives,
 // one on arrival and the rest spaced out while the visitor stays
 const SECTIONS: { id: string; spot: Spot; pose: NovaMood; hello: NovaMood; lines: string[] }[] = [
@@ -47,6 +47,8 @@ const SECTIONS: { id: string; spot: Spot; pose: NovaMood; hello: NovaMood; lines
       "Below it is the journey so far, from university to SCTV.",
     ],
   },
+  // the journey speaks for itself: Nova rides along beside the record player and says nothing
+  { id: "journey", spot: "trail", pose: "idle", hello: "happy", lines: [] },
   {
     id: "contact", spot: "contact", pose: "sign", hello: "sign",
     lines: [
@@ -141,11 +143,12 @@ export function NovaCompanion() {
         if (r && inView(r)) return { x: r.left + r.width / 2 - 20 * ux, y: r.top - 16 - 13.5 * uy, posture: "hang" };
       }
       if (spot === "contact") {
-        const r = document.querySelector(".ng-contact .ng-hero-actions > :last-child")?.getBoundingClientRect();
+        const go = document.querySelector(".ng-stop-go > :last-child");
+        const r = go && getComputedStyle(go).visibility === "visible" ? go.getBoundingClientRect() : null;
         if (r && inView(r)) {
           if (r.right + nw + 20 < window.innerWidth) return { x: r.right + 14, y: r.bottom - nh, posture: "stand" };
           // narrow screens: stand below the buttons, where there is room for the sign
-          return { x: r.right - nw - 4, y: r.bottom + 64, posture: "stand" };
+          return { x: r.right - nw - 4, y: r.bottom + 92, posture: "stand" };
         }
       }
       const d = document.querySelector(".ng-player-dock")?.getBoundingClientRect();
@@ -156,6 +159,7 @@ export function NovaCompanion() {
         if (r && inView(r) && window.innerWidth > 860) return { x: r.right + 18, y: r.bottom - nh, posture: "stand" };
         if (d) return { x: d.right + 10, y: d.bottom - nh, posture: "stand" };
       }
+      if (spot === "trail" && d) return { x: d.right + 10, y: d.bottom - nh, posture: "stand" };
       // sitting on the record player's top edge, legs over the front; clear of the record itself
       // unless the player is folded down to just the record
       if (d) return { x: d.left + (d.width < 120 ? 8 : 62), y: d.top - 23 * uy + 1, posture: "sit" };
@@ -301,7 +305,7 @@ export function NovaCompanion() {
     // lingering on something interesting makes Nova curious
     let hoverEl: Element | null = null, hoverTimer = 0;
     const onOver = (e: PointerEvent) => {
-      const hit = (e.target as Element).closest?.(".ng-map-nav button, .ng-group, .ng-journey li, .ng-badge, .ng-cta") ?? null;
+      const hit = (e.target as Element).closest?.(".ng-map-nav button, .ng-group, .ng-ride-plan li, .ng-badge, .ng-cta") ?? null;
       if (hit === hoverEl) return;
       hoverEl = hit;
       window.clearTimeout(hoverTimer);

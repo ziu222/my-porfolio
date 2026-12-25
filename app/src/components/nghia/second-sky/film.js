@@ -2384,7 +2384,8 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
     const dt = Math.min(0.14, (now - last) / 1000 || 0);
     last = now;
     const b = host.getBoundingClientRect();
-    if (b.bottom < 0 || b.top > innerHeight) {
+    // the journey rests with this stage exactly one screen below: touching the edge is still out of view
+    if (b.bottom < 1 || b.top > innerHeight - 1) {
       level(0);
       return;
     }

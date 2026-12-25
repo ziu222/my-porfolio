@@ -320,22 +320,6 @@ html[data-motion="reduce"] .ng-map-panel, html[data-motion="reduce"] .ng-map-pan
 @media (max-width: 900px) { .ng-about { grid-template-columns: 1fr; } }
 .ng-about .ng-head { margin-bottom: 0; }
 
-/* contact with orbiting dots */
-.ng-contact { text-align: center; overflow: hidden; min-height: 80vh; display: grid; place-items: center; }
-.ng-contact .ng-h2 { font-size: clamp(2.6rem, 7vw, 5.6rem); padding-bottom: 0.08em; }
-.ng-contact .ng-h2 .ng-w:last-child { color: var(--ng-rose); }
-.ng-contact .ng-lede { margin: 0 auto 36px; }
-.ng-contact .ng-hero-actions { justify-content: center; }
-.ng-orbits { position: absolute; inset: 0; pointer-events: none; perspective: 1400px; }
-.ng-orbit { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255, 122, 147, 0.16); transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); animation: ng-spin linear infinite; }
-.ng-orbit span { position: absolute; top: -6px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--ng-rose); box-shadow: 0 0 14px 3px rgba(255, 122, 147, 0.75), 0 0 40px 8px rgba(255, 122, 147, 0.25); }
-.ng-orbit--a { width: min(980px, 130vw); animation-duration: 26s; }
-.ng-orbit--b { width: min(720px, 105vw); animation-duration: 18s; animation-direction: reverse; border-color: rgba(244, 239, 230, 0.1); }
-.ng-orbit--b span { width: 8px; height: 8px; top: -4px; left: calc(50% - 4px); background: var(--ng-star); box-shadow: 0 0 12px 2px rgba(244, 239, 230, 0.7); }
-.ng-orbit--c { width: min(1240px, 160vw); animation-duration: 40s; border-color: rgba(200, 162, 176, 0.1); }
-.ng-orbit--c span { width: 7px; height: 7px; top: -3.5px; left: calc(50% - 3.5px); background: var(--ng-mauve); box-shadow: 0 0 12px 2px rgba(200, 162, 176, 0.7); }
-@keyframes ng-spin { to { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg); } }
-
 .ng-footer { padding: 32px 20px 44px; text-align: center; color: var(--ng-muted); font-size: 0.85rem; border-top: 1px solid var(--ng-line); background: rgba(7, 6, 12, 0.7); }
 .ng-footer p { margin: 4px 0; }
 /* the black hole below the footer: one more scroll sets it off (black-hole.tsx) */
@@ -393,38 +377,10 @@ html[data-motion="reduce"] .ng-nav { animation: none; }
 html[data-motion="reduce"] [data-reveal],
 html[data-motion="reduce"] [data-reveal][data-side="above"] { transform: none; transition: opacity 0.6s ease; }
 html[data-motion="reduce"] .ng-w { transform: none; filter: none; }
-html[data-motion="reduce"] .ng-orbit { animation: none; }
 html[data-motion="reduce"] .ng-page .scroll-scrub__media { transform: none; }
 html[data-motion="reduce"] .ng-page .scroll-scrub__copy > * { animation-name: ng-fade; }
 html[data-motion="reduce"] .ng-loader.is-leaving { animation: ng-loader-out 0.45s ease forwards; }
 @keyframes ng-fade { from { opacity: 0; } }
-
-/* journey: an orbit line drawn through five stops */
-.ng-journey { position: relative; list-style: none; margin: clamp(56px, 7vw, 96px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 18px; }
-.ng-journey-path { position: absolute; left: 0; top: 0; width: 100%; height: 80px; overflow: visible; }
-.ng-journey-path path { fill: none; stroke: rgba(255, 122, 147, 0.55); stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.9s var(--ng-ease); }
-.ng-journey[data-in] .ng-journey-path path { stroke-dashoffset: 0; }
-.ng-journey li { position: relative; padding-top: 66px; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ng-ease), transform 0.7s var(--ng-ease); transition-delay: calc(var(--i) * 330ms + 250ms); }
-.ng-journey[data-in] li { opacity: 1; transform: none; }
-.ng-journey-dot { position: absolute; top: 33px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ng-space); border: 2px solid var(--ng-rose); box-shadow: 0 0 0 4px rgba(255, 122, 147, 0.12); }
-.ng-journey li[data-next] .ng-journey-dot { background: var(--ng-rose); animation: ng-beacon 2.4s ease-out infinite; }
-@keyframes ng-beacon { from { box-shadow: 0 0 0 0 rgba(255, 122, 147, 0.55); } to { box-shadow: 0 0 0 16px rgba(255, 122, 147, 0); } }
-.ng-journey h3 { margin: 0 0 6px; font-family: var(--ng-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
-.ng-journey p { margin: 0; color: var(--ng-muted); font-size: 0.88rem; line-height: 1.55; }
-.ng-journey-status { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--ng-rose-soft); border: 1px solid rgba(255, 122, 147, 0.35); }
-@media (max-width: 760px) {
-  .ng-journey { grid-template-columns: 1fr; gap: 24px; }
-  .ng-journey-path { display: none; }
-  .ng-journey::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--ng-rose), rgba(255, 122, 147, 0.1)); transform-origin: top; transform: scaleY(0); transition: transform 1.6s var(--ng-ease); }
-  .ng-journey[data-in]::before { transform: scaleY(1); }
-  .ng-journey li { padding: 0 0 0 34px; text-align: left; }
-  .ng-journey-dot { top: 4px; left: 0; margin-left: 0; }
-}
-html:not([data-motion]) .ng-journey li { opacity: 1; transform: none; }
-html:not([data-motion]) .ng-journey-path path { stroke-dashoffset: 0; }
-
-/* contact: dust that leans toward the pointer */
-.ng-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* spark bursts (caught meteors, contact launches) */
 .ng-burst { position: fixed; z-index: 97; width: 0; height: 0; pointer-events: none; }
@@ -469,10 +425,6 @@ html:not([data-motion]) .ng-journey-path path { stroke-dashoffset: 0; }
 .ng-term-open { padding: 0; border: 0; background: none; color: var(--ng-rose-soft); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ng-footer kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--ng-line); background: var(--ng-panel); font: 0.8em ui-monospace, Consolas, monospace; color: var(--ng-star); }
 
-html[data-motion="reduce"] .ng-journey li { transform: none; transition: opacity 0.5s ease; }
-html[data-motion="reduce"] .ng-journey-path path { stroke-dashoffset: 0; transition: none; }
-html[data-motion="reduce"] .ng-journey::before { transform: none; transition: none; }
-html[data-motion="reduce"] .ng-journey li[data-next] .ng-journey-dot { animation: none; }
 html[data-motion="reduce"] .ng-term { animation: ng-fade 0.2s ease; }
 
 /* corner turntable: the intro's galaxy record, shrunk, with a queue that opens above it */
