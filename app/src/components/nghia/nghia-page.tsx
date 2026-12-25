@@ -82,6 +82,42 @@ const projects: Project[] = [
     },
   },
   {
+    id: "sctv",
+    title: "SCTV Portal",
+    short: "SCTV Portal",
+    category: "Internship project",
+    summary:
+      "The customer self-service portal for SCTV cable TV and internet customers, rebuilt on .NET 10 and React, with a new publishing module for news. Internship project, not yet in production.",
+    meta: [
+      { label: "Role", value: "Software Engineer Intern" },
+      { label: "Period", value: "Oct 2026 to present" },
+      { label: "Status", value: "Not yet in production" },
+    ],
+    stack: ["C#", ".NET", "React", "TypeScript", "SQL Server", "Tailwind CSS", "Dapper", "TanStack Query"],
+    study: {
+      role: "Software Engineer Intern at SCTV Online.",
+      problem:
+        "The portal where customers handle their bills, payments, e-invoices and loyalty points was a legacy ASP.NET MVC app. It is being rebuilt on a current stack, as a separate API and frontend.",
+      built: [
+        "A .NET 10 Web API with 99 endpoints and a React 19 frontend covering bills, payments, e-invoices and loyalty.",
+        "A news publishing module: a Tiptap block editor, version history, scheduled publishing and four-eyes approval. Optimistic concurrency (If-Match and HTTP 409) keeps editors from overwriting each other.",
+        "Invoice PDFs on Apache FOP 2.9 with IKVM 8, replacing a library that could not load on .NET 10 while keeping the existing XSLT templates.",
+        "Legacy features traced from the view down to the stored procedure, with the findings written up for mentor review.",
+      ],
+      result: [
+        "Covered by 1,262 backend and 789 frontend tests.",
+        "Architecture tests enforce that data is only read and written through stored procedures.",
+        "Still in development as an internship project.",
+      ],
+      arch: [
+        { title: "Client", parts: ["React 19 + TypeScript", "TanStack Query", "Tiptap editor"] },
+        { title: "API", parts: [".NET 10 Web API", "99 endpoints"] },
+        { title: "Data", parts: ["Dapper", "Stored procedures", "SQL Server"] },
+        { title: "Documents", parts: ["XSLT templates", "Apache FOP on IKVM"] },
+      ],
+    },
+  },
+  {
     id: "atlas",
     title: "Atlas",
     short: "Atlas",
@@ -372,6 +408,8 @@ const stackGroups: SkillGroup[] = [
       { name: "Java" },
       { name: "Spring Boot" },
       { name: "Spring AI" },
+      { name: "C#" },
+      { name: ".NET" },
       { name: "Node.js" },
       { name: "FastAPI" },
       { name: "Python" },
@@ -386,6 +424,7 @@ const stackGroups: SkillGroup[] = [
       { name: "pgvector" },
       { name: "Supabase" },
       { name: "MongoDB" },
+      { name: "SQL Server" },
     ],
   },
   {
