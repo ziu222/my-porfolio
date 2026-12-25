@@ -7,10 +7,10 @@ import { readMotion, writeMotion, type MotionMode } from "@/lib/motion";
 import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
 import { BlackHole } from "./black-hole";
-import { ContactDust } from "./contact-dust";
 import { CrewBadge } from "./crew-badge";
 import { FactMeteors } from "./fact-meteors";
 import { GalaxyHero } from "./galaxy-hero";
+import { Journey } from "./journey/journey";
 import { Loader } from "./loader";
 import { MusicPlayer } from "./music-player";
 import { NovaCompanion, novaCue } from "./nova-companion";
@@ -452,20 +452,6 @@ const stackGroups: SkillGroup[] = [
   },
 ];
 
-// Thematic stops, not dated claims: the last two are "now" and "next".
-const journey = [
-  { title: "HCMC Open University", text: "Computer Science, now in my final year." },
-  { title: "MindX", text: "Full-stack Web course, building product skills." },
-  { title: "MedBook", text: "Led a hospital appointment platform as PM, working across frontend, backend and docs." },
-  { title: "Graduation project", status: "In progress", text: "Dishcover: 8 microservices, a RAG chatbot and Vision AI, live online." },
-  { title: "SCTV", status: "Now", next: true, text: "Software Engineer Intern at Vietnam's leading cable TV and broadband network." },
-];
-const journeyPath = Array.from({ length: 51 }, (_, i) => {
-  const x = i * 20;
-  // crosses the midline exactly under each of the five column centres (100, 300, ... 900)
-  return `${i ? "L" : "M"}${x} ${(40 + 26 * Math.sin((Math.PI * (x - 100)) / 200)).toFixed(1)}`;
-}).join(" ");
-
 const launchBurst = (e: MouseEvent<HTMLAnchorElement>) => {
   const r = e.currentTarget.getBoundingClientRect();
   sparkBurst(r.left + r.width / 2, r.top, { launch: true });
@@ -589,39 +575,13 @@ export function NghiaPage() {
               </div>
               <CrewBadge />
             </div>
-            <ol className="ng-journey" data-reveal aria-label="Journey">
-              <svg className="ng-journey-path" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
-                <path d={journeyPath} pathLength={100} />
-              </svg>
-              {journey.map((s, i) => (
-                <li key={s.title} style={{ "--i": i } as CSSProperties} data-next={s.next ? "" : undefined}>
-                  <span className="ng-journey-dot" aria-hidden="true" />
-                  <h3>{s.title}</h3>
-                  {s.status ? <span className="ng-journey-status">{s.status}</span> : null}
-                  <p>{s.text}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
-        <section className="ng-section ng-contact" id="contact" aria-labelledby="contact-title">
-          <ContactDust key={`dust-${epoch}`} />
-          <div className="ng-orbits" aria-hidden="true">
-            <div className="ng-orbit ng-orbit--a"><span /></div>
-            <div className="ng-orbit ng-orbit--b"><span /></div>
-            <div className="ng-orbit ng-orbit--c"><span /></div>
-          </div>
-          <div className="ng-wrap" data-reveal>
-            <p className="ng-index">04 / Contact</p>
-            <h2 className="ng-h2" id="contact-title"><Words text="Open to new opportunities" /></h2>
-            <p className="ng-lede">I am currently a Software Engineer Intern at SCTV. I am always happy to talk about projects, collaboration and future opportunities.</p>
-            <div className="ng-hero-actions">
-              <a className="ng-cta ng-cta--rose" href="https://linkedin.com/in/btn2812" target="_blank" rel="noreferrer" onClick={launchBurst}>Connect on LinkedIn</a>
-              <a className="ng-cta ng-cta--ghost" href="https://github.com/ziu222" target="_blank" rel="noreferrer" onClick={launchBurst}>GitHub</a>
-            </div>
-          </div>
-        </section>
+        <Journey key={`ride-${epoch}`}>
+          <a className="ng-cta ng-cta--rose" href="https://linkedin.com/in/btn2812" target="_blank" rel="noreferrer" onClick={launchBurst}>Connect on LinkedIn</a>
+          <a className="ng-cta ng-cta--ghost" href="https://github.com/ziu222" target="_blank" rel="noreferrer" onClick={launchBurst}>GitHub</a>
+        </Journey>
 
         <SecondSky key={`film-${epoch}`} />
       </main>
@@ -650,7 +610,8 @@ export function NghiaPage() {
           Night sky: constellation figures by Johan Meuris and lines from{" "}
           <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noreferrer">Stellarium</a>{" "}
           (figures recoloured, <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noreferrer">Free Art License 1.3</a>; lines CC BY-SA), star data from{" "}
-          <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noreferrer">d3-celestial, Olaf Frohn (BSD 3-Clause)</a>.
+          <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noreferrer">d3-celestial, Olaf Frohn (BSD 3-Clause)</a>. Earth and Moon in the journey:{" "}
+          <a href="https://github.com/vasturiano/three-globe" target="_blank" rel="noreferrer">three-globe (MIT)</a>, from NASA imagery.
         </p>
       </footer>
       <BlackHole key={`hole-${epoch}`} />

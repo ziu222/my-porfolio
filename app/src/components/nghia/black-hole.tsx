@@ -194,7 +194,6 @@ export function BlackHole() {
     // a distant observer sees infalling matter freeze at the horizon. Nearer pieces go first.
     const SUCK = 1900, RESET = 1950, DONE = 2600;
     const PIECES = [
-      ".ng-contact .ng-wrap > *", ".ng-contact .ng-orbits", ".ng-contact > canvas",
       ".ng-footer > p", ".ng-nav", ".ng-player-dock", ".ng-cmp",
     ];
     const SAVED = ["transform", "transformOrigin", "filter", "opacity", "animation", "transition"] as const;

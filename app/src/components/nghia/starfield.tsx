@@ -55,10 +55,14 @@ export function Starfield() {
       // the skills section has a sky of its own: these stars give way to it
       const sky = document.querySelector(".ng-sky-signs")?.parentElement?.getBoundingClientRect();
       const skyTop = sky?.top ?? 0, skyEnd = sky ? sky.top + sky.height * 0.85 : 0;
+      // and so does the journey, which flies through stars of its own
+      const ride = document.querySelector(".ng-ride")?.getBoundingClientRect();
+      if (ride && ride.top <= 0 && ride.bottom >= H) return;
       for (const s of stars) {
         const drift = reduce ? 0 : t * 0.004 * (0.3 + s.z);
         const py = ((s.y - scroll * (0.04 + s.z * 0.12) - drift) % H + H) % H;
-        const veil = sky ? Math.min(1, Math.max(0, skyTop - py, py - skyEnd) / 140) : 1;
+        let veil = sky ? Math.min(1, Math.max(0, skyTop - py, py - skyEnd) / 140) : 1;
+        if (ride) veil = Math.min(veil, Math.max(0, ride.top - py, py - ride.bottom) / 140);
         if (!veil) continue;
         const px = (s.x + (reduce ? 0 : t * 0.0015 * s.z)) % W;
         const a = veil * (reduce ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.tw + s.ph)));
