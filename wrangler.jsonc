@@ -1,0 +1,15 @@
+{
+  // Previews for branches only: Cloudflare runs `wrangler preview` for them from
+  // the root of the repository. Production deploys from app/, with
+  // app/wrangler.jsonc; keep the settings below in step with that file.
+  "name": "my-porfolio",
+  "main": "app/dist/server/server.js",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // nothing is installed or built at that point
+  "build": { "command": "node app/scripts/ensure-build.mjs" },
+  "assets": { "directory": "./app/dist/client", "binding": "ASSETS", "not_found_handling": "none" },
+  "vars": { "HF_ENV": "production", "APP_SLUG": "my-porfolio" },
+  "previews": {},
+}
