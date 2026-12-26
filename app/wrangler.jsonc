@@ -20,6 +20,10 @@
   // emits dist/server/server.js (`export default { fetch }`). The deploy CI
   // rediscovers the real built entry and points `main` at it.
   "main": "dist/server/server.js",
+  // Builds the bundle when it is missing (Cloudflare's branch builds do not).
+  "build": { "command": "node scripts/ensure-build.mjs" },
+  // Required by `wrangler preview`, which Cloudflare runs for branches.
+  "previews": {},
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
