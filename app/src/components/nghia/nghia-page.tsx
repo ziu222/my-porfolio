@@ -3,7 +3,9 @@ import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from
 import type { CSSProperties, MouseEvent } from "react";
 
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
+import { asset } from "@/lib/asset";
 import { readMotion, writeMotion, type MotionMode } from "@/lib/motion";
+import { warmUp } from "@/lib/warm-up";
 import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
 import { BlackHole } from "./black-hole";
@@ -22,6 +24,18 @@ import { useHeroSnap } from "./use-hero-snap";
 import { ProjectMap, type Project } from "./project-map";
 import { Starfield } from "./starfield";
 import "./nghia.css";
+
+// what waits further down, in the order the visitor meets it
+const AHEAD = [
+  () => import("./journey/ride"),
+  ...["earth", "mist", "moon", "medbook", "dishcover", "atlas", "sun", "dusk", "dawn"].map((n) =>
+    asset("journey", `${n}.webp`),
+  ),
+  () => import("./second-sky/film"),
+  ...["day.webp", "night.webp", "relief-a.webp", "relief-b.webp", "cloud.webp", "wind.png", "sky-clouds.webp", "throne.png", "cameo.png"].map((f) =>
+    asset("film", f),
+  ),
+];
 
 const noSubscribe = () => () => {};
 
@@ -500,6 +514,8 @@ export function NghiaPage() {
     setPicked(next);
     setEpoch((e) => e + 1);
   };
+
+  useEffect(() => warmUp(AHEAD), []);
 
   return (
     <div className="ng-page">

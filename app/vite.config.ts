@@ -8,6 +8,8 @@ import {
 import svgr from "vite-plugin-svgr";
 import { defaultServerConditions, defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 
 // The vendored @higgsfield/quanta components import their glyphs from the private
 // Nexus-only `@higgsfield-ai/icons`. Generated sites build on the PUBLIC npm
@@ -18,10 +20,26 @@ const QUANTA_ICONS_SHIM = fileURLToPath(
   new URL("./src/lib/quanta-icons.ts", import.meta.url),
 );
 
+// One content hash per folder of public/assets, for src/lib/asset.ts: those files keep their names, so
+// the version in the address is what tells a browser that its year-old copy is out of date.
+function assetVersions() {
+  const root = new URL("./public/assets/", import.meta.url);
+  const folders = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory());
+  return Object.fromEntries(
+    folders.map(({ name }) => {
+      const hash = createHash("sha256");
+      const dir = new URL(`${name}/`, root);
+      for (const file of readdirSync(dir).sort()) hash.update(file).update(readFileSync(new URL(file, dir)));
+      return [name, hash.digest("hex").slice(0, 8)];
+    }),
+  );
+}
+
 export default defineConfig(({ command, mode }) => {
   const designInspectorEnabled = process.env.HF_DESIGN_INSPECTOR === "1" || mode === "design";
 
   return {
+    define: { __ASSET_VERSIONS__: JSON.stringify(assetVersions()) },
     // fsevents can miss edits under some setups (bun-launched dev, synced/virtual
     // dirs), leaving HMR dead so changes only appear after a manual restart.
     // Polling the watcher makes file changes reliably trigger HMR / SSR reload.

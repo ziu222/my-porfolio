@@ -1,4 +1,4 @@
-/** Star catalogue, constellation lines and Milky Way outline (public/assets/sky/sky.json). */
+/** Star catalogue, constellation lines and Milky Way outline (sky.json). */
 export type SkyData = { c: unknown[]; stars: string; mw: string };
 export type Sky = { destroy(): void };
 export function loadSky(): Promise<SkyData>;

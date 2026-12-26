@@ -9,6 +9,7 @@
  */
 import { createElement } from "react";
 
+import { asset } from "@/lib/asset";
 import type {
   ScrollScrubScene,
   ScrollScrubTheme,
@@ -44,7 +45,7 @@ const goalActions = createElement(
   createElement("a", { className: "ng-cta ng-cta--ghost", href: "#contact" }, "Contact"),
 );
 
-const world = "/assets/world";
+const world = (file: string) => asset("world", file);
 
 export const scrollScrubScenes: ScrollScrubScene[] = [
   {
@@ -54,10 +55,10 @@ export const scrollScrubScenes: ScrollScrubScene[] = [
     title: "Bùi Trọng Nghĩa",
     body: "Final-year Computer Science student at Ho Chi Minh City Open University, building full-stack products with React and Spring Boot.",
     tags: ["React", "Spring Boot", "PostgreSQL"],
-    clip: `${world}/beat-01.mp4`,
-    mobileClip: `${world}/beat-01-mobile.mp4`,
-    poster: `${world}/beat-01-poster.jpg`,
-    mobilePoster: `${world}/beat-01-mobile-poster.jpg`,
+    clip: world("beat-01.mp4"),
+    mobileClip: world("beat-01-mobile.mp4"),
+    poster: world("beat-01-poster.jpg"),
+    mobilePoster: world("beat-01-mobile-poster.jpg"),
     scroll: 1.1,
   },
   {
@@ -66,10 +67,10 @@ export const scrollScrubScenes: ScrollScrubScene[] = [
     title: "Experience from real projects",
     body: "Hands-on work across the stack, from interface to database.",
     actions: experienceStats,
-    clip: `${world}/beat-02.mp4`,
-    mobileClip: `${world}/beat-02-mobile.mp4`,
-    poster: `${world}/beat-02-poster.jpg`,
-    mobilePoster: `${world}/beat-02-mobile-poster.jpg`,
+    clip: world("beat-02.mp4"),
+    mobileClip: world("beat-02-mobile.mp4"),
+    poster: world("beat-02-poster.jpg"),
+    mobilePoster: world("beat-02-mobile-poster.jpg"),
     scroll: 1.1,
   },
   {
@@ -78,10 +79,10 @@ export const scrollScrubScenes: ScrollScrubScene[] = [
     title: "Software Engineer Intern at SCTV",
     body: "Building software at Vietnam's leading cable TV and broadband network while finishing my Computer Science degree.",
     actions: goalActions,
-    clip: `${world}/beat-03.mp4`,
-    mobileClip: `${world}/beat-03-mobile.mp4`,
-    poster: `${world}/beat-03-poster.jpg`,
-    mobilePoster: `${world}/beat-03-mobile-poster.jpg`,
+    clip: world("beat-03.mp4"),
+    mobileClip: world("beat-03-mobile.mp4"),
+    poster: world("beat-03-poster.jpg"),
+    mobilePoster: world("beat-03-mobile-poster.jpg"),
     scroll: 1.1,
   },
 ];

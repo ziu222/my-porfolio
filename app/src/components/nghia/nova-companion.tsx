@@ -51,11 +51,7 @@ const SECTIONS: { id: string; spot: Spot; pose: NovaMood; hello: NovaMood; lines
   { id: "journey", spot: "trail", pose: "idle", hello: "happy", lines: [] },
   {
     id: "contact", spot: "contact", pose: "sign", hello: "sign",
-    lines: [
-      "Nghia is open to new opportunities.",
-      "LinkedIn is the quickest way to get in touch.",
-      "One more secret: press the tilde key to open my terminal.",
-    ],
+    lines: [], // the sign says it; a bubble here would cover the text
   },
 ];
 const JUGGLE = ["react", "springboot", "postgresql"];

@@ -6,6 +6,8 @@
  * Star positions, colours and the Milky Way outline: d3-celestial (BSD 3-Clause, Olaf Frohn).
  * Figures: Johan Meuris for Stellarium (Free Art License 1.3), recoloured. Lines: Stellarium (CC BY-SA).
  */
+import { asset } from "../../../lib/asset";
+
 const TAU = Math.PI * 2;
 const ss = (a, b, v) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -29,7 +31,7 @@ const fit = (c, most) => {
 };
 
 export async function loadSky() {
-  const res = await fetch("/assets/sky/sky.json");
+  const res = await fetch(asset("sky", "sky.json"));
   if (!res.ok) throw new Error(`sky data: ${res.status}`);
   return res.json();
 }
@@ -238,7 +240,7 @@ export function mountSky(stage, { data, head, reduce: still }) {
       // decoded away from the main thread, so a figure's first frame costs nothing
       c.asked = true;
       const img = new Image();
-      img.src = `/assets/sky/${c.id}.webp`;
+      img.src = asset("sky", `${c.id}.webp`);
       img
         .decode()
         .then(() => createImageBitmap(img).catch(() => img))

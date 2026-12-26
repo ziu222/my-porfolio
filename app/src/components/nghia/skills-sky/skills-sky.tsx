@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { reducedMotion } from "@/lib/motion";
@@ -155,7 +156,7 @@ export function SkillShelf({
                             }
                           >
                             <span>
-                              <img src={`/assets/planets/${p.id}.webp`} alt="" loading="lazy" />
+                              <img src={asset("planets", `${p.id}.webp`)} alt="" loading="lazy" />
                             </span>
                             {p.short}
                           </button>
