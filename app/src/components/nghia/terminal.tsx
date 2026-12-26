@@ -75,7 +75,7 @@ export function Terminal({ projects, skills }: { projects: Project[]; skills: { 
 
     if (!cmd) reply = [];
     else if (cmd === "help") reply = out(...HELP);
-    else if (cmd === "whoami") reply = out("Bùi Trọng Nghĩa, final-year Computer Science student at Ho Chi Minh City Open University.", "Software Engineer Intern at SCTV. Full-stack with React and Spring Boot.");
+    else if (cmd === "whoami") reply = out("Bùi Trọng Nghĩa, final-year Computer Science student at Ho Chi Minh City Open University.", "Full-stack with React and Spring Boot. Finished a Software Engineer internship at SCTV in December 2026. Open to new opportunities.");
     else if (cmd === "projects") reply = out(...projects.map((p) => `${p.id.padEnd(10)} ${p.title}`));
     else if (cmd === "skills") reply = out(...skills.map((g) => `${g.title}: ${g.items.map((i) => i.name).join(", ")}`));
     else if (cmd === "music") {

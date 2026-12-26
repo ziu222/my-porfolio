@@ -1,8 +1,9 @@
-import { Sparkle } from "@phosphor-icons/react";
-import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { List, Sparkle, X } from "@phosphor-icons/react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
+import { ambient } from "@/lib/ambient";
 import { asset } from "@/lib/asset";
 import { readMotion, writeMotion, type MotionMode } from "@/lib/motion";
 import { warmUp } from "@/lib/warm-up";
@@ -39,6 +40,46 @@ const AHEAD = [
 
 const noSubscribe = () => () => {};
 
+/** The section links on a phone, where the bar has no room for them. */
+function NavMenu({ motion, onMotion }: { motion: MotionMode | null; onMotion: () => void }) {
+  const [open, setOpen] = useState(false);
+  const playing = useSyncExternalStore(ambient.subscribe, ambient.isPlaying, () => false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const close = () => setOpen(false);
+  return (
+    <div className="ng-menu" ref={box}>
+      <button type="button" className="ng-menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
+        {open ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
+      </button>
+      {open ? (
+        <nav className="ng-menu-sheet" aria-label="Sections">
+          <a href="#projects" onClick={close}>Projects</a>
+          <a href="#skills" onClick={close}>Skills</a>
+          <a href="#about" onClick={close}>About</a>
+          <a href="#journey" onClick={close}>Journey</a>
+          <button type="button" onClick={() => ambient.toggle()} aria-pressed={playing}>
+            Music <span>{playing ? "On" : "Off"}</span>
+          </button>
+          <button type="button" onClick={() => { close(); onMotion(); }} aria-pressed={motion === "full"}>
+            Motion <span>{motion === "full" ? "On" : "Off"}</span>
+          </button>
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
 /** Headline whose words rise in one by one when its reveal container enters. */
 function Words({ text }: { text: string }) {
   // the space sits outside the inline-block span, where it doesn't collapse
@@ -60,7 +101,7 @@ const projects: Project[] = [
     summary:
       "An AI-powered smart fridge and recipe recommender that works backwards from the ingredients you already have. Eight Spring Boot microservices behind an API gateway rank recipes by ingredient coverage, expiry urgency and dietary goals, with a Vietnamese RAG chatbot, Vision AI ingredient recognition and Kafka-driven expiry alerts.",
     meta: [
-      { label: "Type", value: "Capstone project" },
+      { label: "Finished", value: "September 2026" },
       { label: "Architecture", value: "8 microservices" },
       { label: "Status", value: "Live demo" },
     ],
@@ -104,7 +145,7 @@ const projects: Project[] = [
       "The customer self-service portal for SCTV cable TV and internet customers, rebuilt on .NET 10 and React, with a new publishing module for news. Internship project, not yet in production.",
     meta: [
       { label: "Role", value: "Software Engineer Intern" },
-      { label: "Period", value: "Oct 2026 to present" },
+      { label: "Period", value: "Oct to Dec 2026" },
       { label: "Status", value: "Not yet in production" },
     ],
     stack: ["C#", ".NET", "React", "TypeScript", "SQL Server", "Tailwind CSS", "Dapper", "TanStack Query"],
@@ -544,6 +585,7 @@ export function NghiaPage() {
           <Sparkle size={18} weight={motion === "full" ? "fill" : "regular"} />
           <span>Motion</span>
         </button>
+        <NavMenu motion={motion} onMotion={toggleMotion} />
         <a className="ng-cta ng-cta--rose" href="#contact">
           Contact
         </a>
@@ -587,7 +629,7 @@ export function NghiaPage() {
               <div className="ng-head" data-reveal>
                 <p className="ng-index">03 / About</p>
                 <h2 className="ng-h2" id="about-title"><Words text="About me" /></h2>
-                <p className="ng-lede">I am a final-year Computer Science student and a Software Engineer Intern at SCTV, with a solid foundation in frontend development with React. I am expanding into microservices architecture, database design and AI integration, with the goal of building complete products across both frontend and backend.</p>
+                <p className="ng-lede">I am a final-year Computer Science student who just finished a Software Engineer internship at SCTV, with a solid foundation in frontend development with React. I am expanding into microservices architecture, database design and AI integration, with the goal of building complete products across both frontend and backend.</p>
               </div>
               <CrewBadge />
             </div>
@@ -615,6 +657,8 @@ export function NghiaPage() {
           </button>{" "}
           or press <kbd>~</kbd> anywhere
         </p>
+        <details className="ng-credits-box">
+        <summary>Credits</summary>
         <p className="ng-credits">
           Images from Wikimedia Commons:{" "}
           <a href="https://commons.wikimedia.org/wiki/File:Vegetables_on_Cutting_Board.jpg" target="_blank" rel="noreferrer">vegetables (CC0)</a>,{" "}
@@ -629,6 +673,7 @@ export function NghiaPage() {
           <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noreferrer">d3-celestial, Olaf Frohn (BSD 3-Clause)</a>. Earth and Moon in the journey:{" "}
           <a href="https://github.com/vasturiano/three-globe" target="_blank" rel="noreferrer">three-globe (MIT)</a>, from NASA imagery.
         </p>
+        </details>
       </footer>
       <BlackHole key={`hole-${epoch}`} />
     </div>

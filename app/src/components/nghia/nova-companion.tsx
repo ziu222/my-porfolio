@@ -43,7 +43,7 @@ const SECTIONS: { id: string; spot: Spot; pose: NovaMood; hello: NovaMood; lines
     id: "about", spot: "badge", pose: "idle", hello: "wave",
     lines: [
       "This is Nghia's crew pass. Drag it and it swings.",
-      "Press Flip the pass to read about SCTV, where Nghia interns.",
+      "Press Flip the pass to read about SCTV, where Nghia interned.",
       "Below it is the journey so far, from university to SCTV.",
     ],
   },
@@ -158,6 +158,7 @@ export function NovaCompanion() {
       if (spot === "trail" && d) return { x: d.right + 10, y: d.bottom - nh, posture: "stand" };
       // sitting on the record player's top edge, legs over the front; clear of the record itself
       // unless the player is folded down to just the record
+      if (d && d.width < 120 && window.innerWidth <= 860) return { x: d.right + 10, y: d.bottom - nh, posture: "stand" };
       if (d) return { x: d.left + (d.width < 120 ? 8 : 62), y: d.top - 23 * uy + 1, posture: "sit" };
       return { x: 16, y: window.innerHeight - nh - 80, posture: "stand" };
     };
@@ -216,8 +217,11 @@ export function NovaCompanion() {
 
     // the guide: next tip for the current section, when Nova is free to talk
     const settled = () => shown && !sad && !root.hasAttribute("data-bh") && !drag.active && mode === "home" && !returning && performance.now() > busyUntil;
+    // on a phone these sections need the whole screen: Nova keeps its tips to itself there
+    const narrow = () => window.innerWidth < 700;
     const tip = (hello = false) => {
       const s = SECTIONS[sec];
+      if (narrow() && (s.id === "projects" || s.id === "skills")) return;
       const n = told.get(s.id) ?? 0;
       if (n >= s.lines.length) return;
       told.set(s.id, n + 1);
@@ -253,7 +257,10 @@ export function NovaCompanion() {
     SECTIONS.forEach((s) => { const n = document.getElementById(s.id); if (n) io.observe(n); });
 
     // reactions
-    const onCue = (e: Event) => { if (shown && !drag.active && mode === "home") say((e as CustomEvent<Cue>).detail); };
+    const onCue = (e: Event) => {
+      const cue = (e as CustomEvent<Cue>).detail;
+      if (shown && !drag.active && mode === "home") say(narrow() ? { ...cue, say: undefined } : cue);
+    };
     let lastTrack = ambient.currentIndex();
     const unTrack = ambient.subscribe(() => {
       const i = ambient.currentIndex();

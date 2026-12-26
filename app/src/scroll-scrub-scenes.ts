@@ -77,7 +77,7 @@ export const scrollScrubScenes: ScrollScrubScene[] = [
     id: "goal",
     label: "Goal",
     title: "Software Engineer Intern at SCTV",
-    body: "Building software at Vietnam's leading cable TV and broadband network while finishing my Computer Science degree.",
+    body: "I just finished my internship at Vietnam's leading cable TV and broadband network, and I am open to new opportunities.",
     actions: goalActions,
     clip: world("beat-03.mp4"),
     mobileClip: world("beat-03-mobile.mp4"),

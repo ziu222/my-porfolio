@@ -82,8 +82,8 @@ export const stops: Stop[] = [
   },
   {
     name: "SCTV",
-    role: "Now, Software Engineer Intern",
-    text: "Moving a legacy cable TV portal to a *clean architecture* and a new *design system.*",
+    role: "Software Engineer Intern, October to December 2026",
+    text: "Moved a legacy cable TV portal to a *clean architecture* and a new *design system.*",
     size: 10,
     tint: "255,196,160",
     mood: "225,112,92",
@@ -98,7 +98,7 @@ export const stops: Stop[] = [
 /** The last view, a sunrise over a new world. It is the page's contact section. */
 export const contact: Stop = {
   name: "Open to new opportunities",
-  text: "I am currently a Software Engineer Intern at SCTV. I am always happy to talk about projects, collaboration and future opportunities.",
+  text: "I just finished my internship at SCTV. I am always happy to talk about projects, collaboration and future opportunities.",
   size: 5.8,
   tint: "255,190,204",
   mood: "96,40,88",
