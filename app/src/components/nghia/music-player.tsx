@@ -44,8 +44,10 @@ export function MusicPlayer() {
   const current = useSyncExternalStore(ambient.subscribe, ambient.currentIndex, () => 0);
   const shuffle = useSyncExternalStore(ambient.subscribe, ambient.isShuffle, () => false);
   const [open, setOpen] = useState(false);
-  // folds down to just the record while the star map is on screen, so it covers none of it
+  // folds down to just the record below the opening film, so it stays off what is being read
   const [mini, setMini] = useState(false);
+  // phones: slides off the edge (Nova with it) while text runs under it; the menu still has the music
+  const [tucked, setTucked] = useState(false);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const bar = useRef<HTMLSpanElement>(null);
   const dock = useRef<HTMLDivElement>(null);
@@ -74,11 +76,23 @@ export function MusicPlayer() {
   }, [playing]);
 
   useEffect(() => {
-    const map = document.querySelector(".ng-map");
-    if (!map) return;
-    const io = new IntersectionObserver(([e]) => setMini(e.isIntersecting), { threshold: 0.3 });
-    io.observe(map);
-    return () => io.disconnect();
+    const opening = document.querySelector(".scroll-scrub");
+    if (!opening) return;
+    const io = new IntersectionObserver(([e]) => setMini(!e.isIntersecting), { rootMargin: "0px 0px -40% 0px" });
+    io.observe(opening);
+    const under = new Set<Element>();
+    const reading = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) under.add(e.target);
+        else under.delete(e.target);
+      }
+      setTucked(under.size > 0);
+    }, { rootMargin: "-80% 0px 0px 0px" });
+    document.querySelectorAll("#skills, #about, .ng-footer").forEach((n) => reading.observe(n));
+    return () => {
+      io.disconnect();
+      reading.disconnect();
+    };
   }, []);
 
   // progress bar: polled only while the queue is open
@@ -102,7 +116,7 @@ export function MusicPlayer() {
   }, [open]);
 
   return (
-    <div className="ng-player-dock" ref={dock} data-mini={mini && !open ? "" : undefined} style={{ "--tint": track.tint } as CSSProperties}>
+    <div className="ng-player-dock" ref={dock} data-mini={mini && !open ? "" : undefined} data-tucked={tucked && !open ? "" : undefined} style={{ "--tint": track.tint } as CSSProperties}>
       {open ? (
         <div className="ng-queue" role="region" aria-label="Soundtrack">
           <div className="ng-queue-now">

@@ -122,7 +122,7 @@ export function CrewBadge() {
               </div>
               <img className="ng-badge-photo" src="/assets/img/badge-photo.webp" alt="Portrait of Bùi Trọng Nghĩa" width={480} height={640} loading="lazy" decoding="async" />
               <p className="ng-badge-name">Bùi Trọng Nghĩa</p>
-              <p className="ng-badge-role">Software Engineer Intern <span>at SCTV</span></p>
+              <p className="ng-badge-role">Software Engineer <span>interned at SCTV</span></p>
               <dl className="ng-badge-facts">
                 {FACTS.map(([k, v]) => (
                   <div key={k}>
@@ -135,7 +135,7 @@ export function CrewBadge() {
             <section className="ng-badge-face ng-badge-back" aria-hidden={!flipped} inert={!flipped}>
               <span className="ng-badge-slot" aria-hidden="true" />
               <div className="ng-badge-head">
-                <span>Current mission</span>
+                <span>Latest mission</span>
                 <span>SCTV</span>
               </div>
               <p className="ng-badge-org">Saigontourist Cable Television</p>
@@ -146,7 +146,7 @@ export function CrewBadge() {
               <ul className="ng-badge-services" aria-label="SCTV services">
                 {["Cable TV", "Digital TV", "Broadband", "SCTV Online", "VOD / OTT"].map((s) => <li key={s}>{s}</li>)}
               </ul>
-              <p className="ng-badge-copy">I work there as a Software Engineer Intern while finishing my degree.</p>
+              <p className="ng-badge-copy">I was a Software Engineer Intern there from October to December 2026.</p>
               <div className="ng-badge-links">
                 <a href="https://linkedin.com/in/btn2812" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} weight="bold" aria-hidden="true" /></a>
                 <a href="https://github.com/ziu222" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} weight="bold" aria-hidden="true" /></a>
