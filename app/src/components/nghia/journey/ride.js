@@ -5,6 +5,8 @@
  *
  * Earth and Moon textures: three-globe / globe.gl (MIT), from NASA imagery.
  */
+import { asset } from "../../../lib/asset";
+
 const TAU = Math.PI * 2;
 const DX = [12, 34, 18]; // where the stars of the three facts hang; journey.css has the same numbers
 const ss = (a, b, v) => {
@@ -17,10 +19,15 @@ const rnd = (i) => {
   return s - Math.floor(s);
 };
 const picture = async (name) => {
-  const im = new Image();
-  im.src = `/assets/journey/${name}.webp`;
-  await im.decode();
-  return createImageBitmap(im);
+  const get = async () => {
+    const res = await fetch(asset("journey", `${name}.webp`));
+    if (!res.ok) throw new Error(`${name}: ${res.status}`);
+    return createImageBitmap(await res.blob());
+  };
+  return get().catch(async () => {
+    await new Promise((r) => setTimeout(r, 1500));
+    return get();
+  });
 };
 
 export function mountRide(ride, { moods, reduce: still }) {
@@ -55,6 +62,8 @@ export function mountRide(ride, { moods, reduce: still }) {
       { src: "atlas", at: [0.9, -0.7, 41], w: 1.55, r: 0.62 },
       { src: "sun", at: [4.3, -2, 53], w: 3.4, r: 0.37 },
     ];
+  // A picture costs the most the first time it is drawn, so each is drawn once, unseen, while the page rests.
+  const fresh = [];
   for (const o of WORLDS) {
     o.h ||= o.w;
     o.ax ??= 0.5;
@@ -62,6 +71,8 @@ export function mountRide(ride, { moods, reduce: still }) {
     void picture(o.src).then(
       (b) => {
         o.img = b;
+        o.born = performance.now();
+        fresh.push(b);
         wake();
       },
       () => {},
@@ -348,6 +359,12 @@ export function mountRide(ride, { moods, reduce: still }) {
     ty += (my - ty) * (1 - Math.exp(-dt / 500));
     draw(now, dt);
     words();
+    if (!moving) {
+      if (fresh.length) {
+        x.globalAlpha = 0.01;
+        x.drawImage(fresh.pop(), 0, 0, 2, 2);
+      } else if (!SKY && NEW.dusk && NEW.dawn) horizon();
+    }
     if (!still) wake();
   }
   function draw(now, dt) {
@@ -435,6 +452,7 @@ export function mountRide(ride, { moods, reduce: still }) {
     void picture(n).then(
       (b) => {
         NEW[n] = b;
+        fresh.push(b);
         wake();
       },
       () => {},
@@ -559,7 +577,8 @@ export function mountRide(ride, { moods, reduce: still }) {
       h = (o.h / z) * H,
       sun = o.src === "sun";
     x.globalCompositeOperation = "source-over";
-    x.globalAlpha = ss(0.3, 1.25, z) * ss(11.2, 8.6, z);
+    x.globalAlpha =
+      ss(0.3, 1.25, z) * ss(11.2, 8.6, z) * (still ? 1 : ss(0, 700, performance.now() - o.born));
     if (X - w * o.ax > W || X + w * (1 - o.ax) < 0 || Y - h * o.ay > H) return;
     x.drawImage(o.img, X - w * o.ax, Y - h * o.ay, w, h);
     if (sun && z > 5) {
@@ -586,7 +605,13 @@ export function mountRide(ride, { moods, reduce: still }) {
       }
       if (i > h) {
         // not flown yet: a dotted plan, unfinished at the far end
-        if (i % 2 === 0) {
+        if (
+          i % 2 === 0 &&
+          a[0] > -W * 0.05 &&
+          a[0] < W * 1.05 &&
+          a[1] > -W * 0.05 &&
+          a[1] < H + W * 0.05
+        ) {
           const s = Math.min(3, Math.max(1.15, (0.006 / a[2]) * H));
           x.globalAlpha =
             0.85 *
@@ -603,7 +628,14 @@ export function mountRide(ride, { moods, reduce: still }) {
         continue;
       }
       b ||= i + 1 > h ? P(hp) : null;
-      if (b) {
+      const out = 60 + W * 0.05; // widest glow, and room for the tilt
+      if (
+        b &&
+        Math.max(a[0], b[0]) > -out &&
+        Math.min(a[0], b[0]) < W + out &&
+        Math.max(a[1], b[1]) > -out &&
+        Math.min(a[1], b[1]) < H + out
+      ) {
         const k = Math.exp(-(h - i) / 34),
           g = Math.min(9, Math.max(0.9, (0.0085 / a[2]) * H)) * (0.55 + 0.45 * k),
           fade = ss(26, 6, a[2]) * ss(0.12, 0.5, a[2]);
@@ -709,6 +741,9 @@ export function mountRide(ride, { moods, reduce: still }) {
     if (b) driftTo(+b.dataset.i);
   });
   on(window, "wheel", hand, { passive: true });
+  // a press takes over from the drift too, or it would drag the page back from where a link leads
+  for (const type of ["pointerdown", "click"])
+    on(window, type, () => drift && hand(), { capture: true });
   on(
     window,
     "touchstart",

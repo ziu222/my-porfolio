@@ -5,6 +5,7 @@
  */
 import markup from "./film.html?raw";
 import styles from "./film.css?raw";
+import { asset as versioned } from "../../../lib/asset";
 
 // a real problem on the left, what was made of it on the right
 const PAIRS = [
@@ -20,14 +21,39 @@ const PMAX = 0.5,
   LEAD = 8,
   REVEAL = 3.6,
   LENGTH = 56;
-const asset = (f) => `/assets/film/${f}`;
+const asset = (f) => versioned("film", f);
+// the heavy steps of getting ready are taken one at a time, so the page can draw in between
+const pause = (ms = 24) => new Promise((r) => setTimeout(r, ms));
 
-export function mountFilm(host, { reduce, onProgress, onFinish, onSound }) {
+export async function mountFilm(host, { reduce, onProgress, onFinish, onSound }) {
   const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${styles}</style><div class="stage" id="stage">${markup}</div>`;
+  root.innerHTML = `<style>${styles.replace("/assets/film/cameo.png", asset("cameo.png"))}</style><div class="stage" id="stage">${markup}</div>`;
   const $ = (i) => root.getElementById(i),
-    life = new AbortController(),
-    waits = [];
+    life = new AbortController();
+  // Pictures are decoded off the page's thread, then handed to the GPU one by one, between scrolls.
+  let hung = Promise.resolve(),
+    moved = 0;
+  window.addEventListener("scroll", () => (moved = performance.now()), {
+    passive: true,
+    signal: life.signal,
+  });
+  const fetched = async (src, premultiply) => {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(`${src}: ${res.status}`);
+    return createImageBitmap(await res.blob(), {
+      premultiplyAlpha: premultiply ? "premultiply" : "none",
+    });
+  };
+  const hang = (src, premultiply, put) => {
+    const got = fetched(src, premultiply).catch(() => null);
+    hung = hung.then(async () => {
+      const m = await got;
+      for (let i = 0; i < 12 && performance.now() - moved < 140; i++) await pause();
+      await pause();
+      if (m && !life.signal.aborted) put(m);
+      m?.close();
+    });
+  };
   document.fonts?.ready.then(() => {
     $("pairs").w = 0;
   });
@@ -485,25 +511,30 @@ void main(){vec2 p=vec2((gl_FragCoord.x-.5*res.x)/res.y,gl_FragCoord.y/res.y-hz)
       const a = c.p,
         aa = dot(a, a),
         base = V.length / 3,
-        m = [0, 0, 0];
+        m = [0, 0, 0],
+        walls = SD.flatMap((o) => {
+          if (o === c) return [];
+          const e = o.p.map((q, j) => q - a[j]);
+          return [...e, dot(e, e) / 2];
+        });
       for (const d of v) {
         const ad = dot(a, d);
         let t = -ad + Math.sqrt(ad * ad + 1 - aa);
-        for (const o of SD) {
-          if (o === c) continue;
-          const e = o.p.map((q, j) => q - a[j]),
-            k = dot(d, e);
-          if (k > 1e-6) t = Math.min(t, dot(e, e) / 2 / k);
+        for (let j = 0; j < walls.length; j += 4) {
+          const k = d[0] * walls[j] + d[1] * walls[j + 1] + d[2] * walls[j + 2];
+          if (k > 1e-6) t = Math.min(t, walls[j + 3] / k);
         }
-        const q = a.map((k, j) => k + d[j] * t);
-        V.push(...q);
-        q.forEach((k, j) => (m[j] += k / v.length));
+        for (let j = 0; j < 3; j++) {
+          const q = a[j] + d[j] * t;
+          V.push(q);
+          m[j] += q / v.length;
+        }
       }
       c.c = m;
       c.rad = 0.0;
       for (let j = base * 3; j < V.length; j += 3)
         c.rad += Math.hypot(V[j] - m[0], V[j + 1] - m[1], V[j + 2] - m[2]) / v.length;
-      for (const q of f) I.push(...q.map((k) => k + base));
+      for (const q of f) I.push(q[0] + base, q[1] + base, q[2] + base);
       c.off = i * f.length * 3 * 4;
       c.n = f.length * 3;
     });
@@ -629,19 +660,48 @@ void main(){vec2 p=vec2((gl_FragCoord.x-.5*res.x)/res.y,gl_FragCoord.y/res.y-hz)
   const CB = new Float32Array(1200 * 10);
   let sph, wnd, U3, dTex, dFb, pts, pbuf, U1, U2, vao1, vao2;
   if (gl) {
+    const WIND = `#version 300 es
+precision highp float;uniform sampler2D wind;uniform float T;out vec4 O;
+vec2 vel(vec2 u){vec2 v=(texture(wind,u).rg*255.-128.)/127.*.05;return vec2(v.x/6.28318/max(sin(u.y*3.14159),.15),-v.y/3.14159);}
+vec2 back(vec2 u,float t){vec2 p=u;float h=t/8.;for(int i=0;i<8;i++){vec2 k=vel(p);p-=h*vel(p-k*h*.5);}return p-u;}
+void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.566)*cos(u.y*7.);O=vec4(back(u,(fract(ph)-.5)*16.),back(u,(fract(ph+.5)-.5)*16.))*2.+.5;}`;
+    // The driver builds all six programs side by side. Asking about one too early freezes the page until it is done.
+    const built = new Map(
+      [
+        [VS, FS],
+        [VS, WIND],
+        [PV, PF],
+        [VS, SKY],
+        [MV, MF],
+        [CV, CF],
+      ].map(([v, f]) => {
+        const P = gl.createProgram(),
+          parts = [
+            [gl.VERTEX_SHADER, v],
+            [gl.FRAGMENT_SHADER, f],
+          ].map(([t, src]) => {
+            const o = gl.createShader(t);
+            gl.shaderSource(o, src);
+            gl.compileShader(o);
+            gl.attachShader(P, o);
+            return o;
+          });
+        gl.linkProgram(P);
+        return [f, { P, parts }];
+      }),
+    );
+    const side = gl.getExtension("KHR_parallel_shader_compile");
+    const until = performance.now() + 20000;
+    do await pause();
+    while (
+      side &&
+      performance.now() < until &&
+      [...built.values()].some((b) => !gl.getProgramParameter(b.P, side.COMPLETION_STATUS_KHR))
+    );
     const mk = (v, f) => {
-      const P = gl.createProgram();
-      for (const [t, s] of [
-        [gl.VERTEX_SHADER, v],
-        [gl.FRAGMENT_SHADER, f],
-      ]) {
-        const o = gl.createShader(t);
-        gl.shaderSource(o, s);
-        gl.compileShader(o);
-        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));
-        gl.attachShader(P, o);
-      }
-      gl.linkProgram(P);
+      const { P, parts } = built.get(f);
+      if (!gl.getProgramParameter(P, gl.LINK_STATUS))
+        console.error(gl.getProgramInfoLog(P), ...parts.map((o) => gl.getShaderInfoLog(o)));
       const u = {},
         n = gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) {
@@ -651,14 +711,7 @@ void main(){vec2 p=vec2((gl_FragCoord.x-.5*res.x)/res.y,gl_FragCoord.y/res.y-hz)
       return [P, u];
     };
     [sph, U1] = mk(VS, FS);
-    [wnd, U3] = mk(
-      VS,
-      `#version 300 es
-precision highp float;uniform sampler2D wind;uniform float T;out vec4 O;
-vec2 vel(vec2 u){vec2 v=(texture(wind,u).rg*255.-128.)/127.*.05;return vec2(v.x/6.28318/max(sin(u.y*3.14159),.15),-v.y/3.14159);}
-vec2 back(vec2 u,float t){vec2 p=u;float h=t/8.;for(int i=0;i<8;i++){vec2 k=vel(p);p-=h*vel(p-k*h*.5);}return p-u;}
-void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.566)*cos(u.y*7.);O=vec4(back(u,(fract(ph)-.5)*16.),back(u,(fract(ph+.5)-.5)*16.))*2.+.5;}`,
-    );
+    [wnd, U3] = mk(VS, WIND);
     {
       const f =
         gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
@@ -733,8 +786,7 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
       gl.uniform1i(U6.wld, 7);
       gl.uniform1i(U6.emp, 9);
       {
-        const t = gl.createTexture(),
-          m = new Image();
+        const t = gl.createTexture();
         gl.activeTexture(gl.TEXTURE9);
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(
@@ -748,7 +800,7 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
           gl.UNSIGNED_BYTE,
           new Uint8Array(4),
         );
-        m.onload = () => {
+        hang(asset("throne.png"), true, (m) => {
           gl.activeTexture(gl.TEXTURE9);
           gl.bindTexture(gl.TEXTURE_2D, t);
           gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -758,14 +810,14 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
           for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
             gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-        };
-        waits.push(m);
-        m.src = asset("throne.png");
+        });
       }
     }
     [msh, U4] = mk(MV, MF);
     [chp, U5] = mk(CV, CF);
+    await pause();
     buildCells();
+    await pause();
     gl.useProgram(msh);
     gl.uniform1i(U4.dis, 6);
     gl.uniform4fv(
@@ -798,17 +850,14 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
         gl.uniform1i(U4[n], i);
         gl.useProgram(sph);
       }
-      const m = new Image();
-      m.onload = () => {
+      hang(src, false, (m) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      };
-      waits.push(m);
-      m.src = src;
+      });
     });
   }
 
@@ -4252,7 +4301,7 @@ void main(){vec2 u=gl_FragCoord.xy/vec2(512.,256.);float ph=T/16.+.3*sin(u.x*12.
   return {
     supported: !!gl,
     /** Every texture has arrived (or failed: the film still runs on flat colours). */
-    ready: Promise.all(waits.map((m) => m.decode().catch(() => {}))),
+    ready: hung,
     play(on) {
       playing = on;
     },

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { ArrowRight, ArrowUpRight, CaretLeft, CaretRight, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -41,7 +42,7 @@ type Feature = "rings" | "moon" | "satellites";
 type Photo = { src: string; r: number };
 type Body = { x: number; y: number; r: number; rgb: string; feature?: Feature; photo?: Photo };
 
-const photo = (name: string, r = 0.4): Photo => ({ src: `/assets/planets/${name}.webp`, r });
+const photo = (name: string, r = 0.4): Photo => ({ src: asset("planets", `${name}.webp`), r });
 
 // World layout (arbitrary units), in project order: the flagship six zigzag left to right,
 // the supporting seven cluster beyond them. Dishcover's rings are part of its render,

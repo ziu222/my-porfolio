@@ -102,9 +102,9 @@ export function SecondSky() {
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      void import("./film").then(({ mountFilm }) => {
+      void import("./film").then(async ({ mountFilm }) => {
         if (gone) return;
-        film = mountFilm(host, {
+        const made = await mountFilm(host, {
           reduce,
           onProgress: (v) => line.current?.style.setProperty("transform", `scaleX(${v.toFixed(4)})`),
           onFinish: (f) => {
@@ -114,6 +114,9 @@ export function SecondSky() {
           },
           onSound: (on) => { soundOn = on; place(); },
         });
+        // the visitor may have switched motion while it was getting ready
+        if (gone) { made.destroy(); return; }
+        film = made;
         if (!film.supported) { el.hidden = true; return; }
         void film.ready.then(() => { if (!gone) { ready = true; place(); } });
       });

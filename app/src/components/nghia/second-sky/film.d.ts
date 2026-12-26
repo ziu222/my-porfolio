@@ -17,4 +17,4 @@ export function mountFilm(
     /** The visitor used the film's own sound button. */
     onSound(on: boolean): void;
   },
-): Film;
+): Promise<Film>;
